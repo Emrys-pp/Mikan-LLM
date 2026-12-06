@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mikan</string>
+    <string name="tab_chat">对话</string>
+    <string name="tab_models">模型</string>
+    <string name="tab_settings">设置</string>
+    <string name="hint_input">输入消息…</string>
+    <string name="action_send">发送</string>
+    <string name="action_stop">停止</string>
+    <string name="action_import">导入 GGUF 文件</string>
+    <string name="action_add_url">添加自定义模型</string>
+    <string name="adb_channel">无线调试配对</string>
+    <string name="adb_searching">正在寻找配对端口</string>
+    <string name="adb_searching_text">在系统设置里打开「无线调试 → 使用配对码配对设备」，端口会自动出现。</string>
+    <string name="adb_stop">停止</string>
+    <string name="adb_found">找到配对端口 %1$d</string>
+    <string name="adb_found_text">点右侧按钮，输入系统弹窗里的 6 位配对码</string>
+    <string name="adb_code_action">输入配对码</string>
+    <string name="adb_code_label">6 位配对码</string>
+    <string name="adb_pairing">正在配对…</string>
+    <string name="adb_pair_failed">配对失败</string>
+    <string name="adb_pair_wrong_code">配对码不对，或者弹窗已经关闭，重来一次。</string>
+    <string name="adb_pair_ok">配对成功</string>
+    <string name="adb_pair_ok_text">无线调试已连接，可以直接用了。</string>
+    <string name="adb_pair_ok_no_link">配对成功，但没能连接</string>
+    <string name="adb_pair_ok_no_link_text">%1$s</string>
+    <string name="adb_pair_closed">配对端口没响（系统弹窗关了？重来一次）</string>
+    <string name="adb_retry">重新配对</string>
+    <string name="adb_retry_connect">重试连接</string>
+</resources>

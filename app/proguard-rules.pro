@@ -1,0 +1,4 @@
+-keep class com.emrys.mikan.core.NativeEngine { *; }
+-keep class fi.iki.elonen.** { *; }
+-dontwarn org.slf4j.**
+-keep class com.emrys.mikan.core.adb.** { *; }

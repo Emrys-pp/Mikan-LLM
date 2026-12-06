@@ -1,0 +1,30 @@
+# Gradle / Android
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+app/build/
+app/.cxx/
+
+# Release artefacts & signing material — never commit these
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# Logs
+*.log
+
+# Vendored deps — 约 170MB，不进仓库；克隆后跑 scripts/fetch-deps.sh 拉取
+/app/src/main/cpp/llama.cpp/
+/app/src/main/cpp/whisper.cpp/
+
+# 根目录空壳（早期 clone 残留）
+/llama.cpp/
