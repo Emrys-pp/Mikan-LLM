@@ -1,15 +1,27 @@
-# Mikan
+<p align="center">
+  <img src="docs/screenshots/icon.png" width="132" alt="Mikan">
+</p>
 
-[![Release](https://img.shields.io/github/v/release/Emrys-pp/Mikan-LLM?label=release)](https://github.com/Emrys-pp/Mikan-LLM/releases/latest)
-[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Platform](https://img.shields.io/badge/Android-10%2B%20arm64-3ddc84)]()
+<h1 align="center">Mikan</h1>
 
-在 Android 平板上离线跑 GGUF 大模型：应用内对话 + 局域网 OpenAI 兼容 API + 浏览器网页对话。
+<p align="center">
+  <a href="https://github.com/Emrys-pp/Mikan-LLM/releases/latest"><img src="https://img.shields.io/github/v/release/Emrys-pp/Mikan-LLM?label=release" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
+  <img src="https://img.shields.io/badge/Android-10%2B%20arm64-3ddc84" alt="Platform">
+</p>
+
+在 Android 设备上离线跑 GGUF 大模型：应用内对话 + 局域网 OpenAI 兼容 API + 浏览器网页对话。
 推理全部在设备本地完成，不联网、不上传任何内容。
 
 - 引擎：[llama.cpp](https://github.com/ggml-org/llama.cpp)（MIT），JNI 直连，无 Python、无 Termux
 - 界面：Kotlin + Jetpack Compose + Material 3，针对平板做了双栏 / 侧边导航适配
-- 目标设备：小米平板 7（8GB / arm64 / HyperOS 2），同时兼容 Android 10+ 的 arm64 设备
+- 测试设备：小米平板 7（8GB / arm64 / HyperOS 4），同时兼容 Android 10+ 的 arm64 设备
+
+## 截图
+
+| 对话 | 模型 | 局域网接口 |
+| --- | --- | --- |
+| ![对话](docs/screenshots/chat.png) | ![模型](docs/screenshots/models.png) | ![局域网接口](docs/screenshots/api.png) |
 
 ## 功能
 
@@ -21,7 +33,7 @@
 | 对话 | 流式输出、Markdown 渲染（代码块可复制）、停止生成、重新生成、会话持久化；每条回答显示模型图标（按名称自动匹配）、模型名、平均 tok/s 与生成中的实时 tok/s |
 | 局域网 API | OpenAI 兼容：`/v1/chat/completions`（含 SSE 流式）、`/v1/completions`、`/v1/models`、`/health` |
 | 联网搜索 | 可选：先抓 Bing（无需密钥，国内可达）或自建 SearXNG 的结果，把摘要作为参考资料喂给模型，回答下附来源；API 传 `web_search: true` 同样生效 |
-| 网页对话 | `http://<平板IP>:8080/` 直接打开就是聊天界面（内嵌单页，不联网、不引 CDN），`/docs` 为接口说明 |
+| 网页对话 | `http://<本地IP>:8080/` 直接打开就是聊天界面（内嵌单页，不联网、不引 CDN），`/docs` 为接口说明 |
 | 访问控制 | 可选 Bearer Token；端口可改；前台服务常驻，锁屏不掉线 |
 | 参数 | 上下文长度、线程数、温度、top-p、top-k、重复惩罚、最大输出、系统提示词、回答风格（简洁/标准/详细） |
 | 语音输入 | 设置里总开关（默认关，关掉连语音库都不加载）。开启后按住麦克风说话、松手出字、上滑取消；系统识别（联网）优先，断网自动切本地 whisper.cpp。语言自动检测，中英混说不硬转中文 |
@@ -32,12 +44,17 @@
 
 ### 直接安装
 
-1. 到 [Releases](https://github.com/Emrys-pp/Mikan-LLM/releases/latest) 下载最新的 `Mikan-v1.0.0.apk` 安装（需要允许安装未知来源应用）。
+1. 到 [Releases](https://github.com/Emrys-pp/Mikan-LLM/releases/latest) 下载最新的 `Mikan-v1.0.1.apk` 安装（需要允许安装未知来源应用）。
 2. 打开应用 → **模型** → 选一个推荐模型点「下载」（3B Q4 约 2GB，多数机型都跑得动）。
 3. 下载完成会自动加载，回到 **对话** 直接聊。
 4. 需要给别的应用调用：**接口** → 启动服务，页面会显示 `http://<内网IP>:8080/v1` 和二维码。
 
 ### 从源码构建
+
+> **先拉依赖。** `llama.cpp` 没有随仓库分发，直接编译会在 CMake 配置阶段报
+> `add_subdirectory given source ... /llama.cpp which is not an existing directory`。
+> 在项目根目录跑一次 `./scripts/fetch-deps.sh`（Git Bash / WSL / macOS / Linux 都可以），
+> 手头没有 bash 的话用下面 Windows 那条命令。
 
 ```bash
 # 需要 JDK 17、Android SDK 36、NDK 27.2.12479018、CMake 3.22.1
@@ -50,6 +67,15 @@ export ANDROID_HOME=/path/to/android-sdk
 ```
 
 首次编译会连同 llama.cpp 一起编译，约 8-12 分钟（4 核机器）；之后的 Kotlin 增量编译约 1-2 分钟。
+
+Windows 上不想装 Git Bash，直接在 PowerShell 里跑这几行效果一样：
+
+```powershell
+git clone --filter=blob:none --no-checkout https://github.com/ggml-org/llama.cpp.git app/src/main/cpp/llama.cpp
+git -C app/src/main/cpp/llama.cpp checkout 9fa7a33c
+```
+
+`whisper.cpp` 只在重新编译语音库时才需要，日常构建用仓库里预编译好的 `libvoice.so`，可以不拉。
 
 
 签名：
@@ -196,19 +222,24 @@ app/src/main/
 ./scripts/fetch-deps.sh
 ```
 
-脚本会把两个仓库浅克隆到 `app/src/main/cpp/` 下。默认拉上游默认分支，想锁定版本就传环境变量：
+脚本会把两个仓库取到 `app/src/main/cpp/` 下。默认就锁定在本项目测试过的版本：
+llama.cpp 提交 `9fa7a33c`（2026-11-26 的 main，自报 1.1.0-dev）、whisper.cpp `v1.9.6`。
+上游改动频繁，不建议随便跟 master；确实想换版本就传环境变量：
 
 ```bash
 LLAMA_REF=b7010 WHISPER_REF=v1.7.5 ./scripts/fetch-deps.sh
 ```
 
-本项目开发时对应的上游版本：llama.cpp 2026-11-26 的 main（`9fa7a33c`，自报 1.1.0-dev）、whisper.cpp v1.9.6。
 CMake 里的 `add_subdirectory` 路径不用改；如果上游改了 API，编译会在 `native_llm.cpp` 报错，按提示对齐即可。
 
 语音模型是预编译的：`app/src/main/jniLibs/arm64-v8a/libvoice.so` 已随仓库提供。
 需要重新生成时跑 `./scripts/build-voice-android.sh`（路径里的 NDK 版本按本机实际情况改）。
 
 ## 更新记录
+
+### 1.0.1
+
+修复加载模型闪退。
 
 ### 1.0.0
 

@@ -216,19 +216,19 @@ void finish_generation(Engine * e) {
 
 extern "C"
 JNIEXPORT jlong JNICALL
-Java_com_pp_localllm_core_NativeEngine_nativeCreate(JNIEnv * *, jclass) {
+Java_com_emrys_mikan_core_NativeEngine_nativeCreate(JNIEnv * *, jclass) {
     return reinterpret_cast<jlong>(new Engine());
 }
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_pp_localllm_core_NativeEngine_nativeInitBackend(JNIEnv * *, jclass) {
+Java_com_emrys_mikan_core_NativeEngine_nativeInitBackend(JNIEnv * *, jclass) {
     llama_backend_init();
 }
 
 extern "C"
 JNIEXPORT jstring JNICALL
-Java_com_pp_localllm_core_NativeEngine_nativeLastError(JNIEnv * env, jclass, jlong h) {
+Java_com_emrys_mikan_core_NativeEngine_nativeLastError(JNIEnv * env, jclass, jlong h) {
     Engine * e = get_engine(h);
     if (!e || e->last_error.empty()) return nullptr;
     return env->NewStringUTF(e->last_error.c_str());
@@ -236,7 +236,7 @@ Java_com_pp_localllm_core_NativeEngine_nativeLastError(JNIEnv * env, jclass, jlo
 
 extern "C"
 JNIEXPORT jstring JNICALL
-Java_com_pp_localllm_core_NativeEngine_nativeLoad(JNIEnv * env, jclass, jlong h,
+Java_com_emrys_mikan_core_NativeEngine_nativeLoad(JNIEnv * env, jclass, jlong h,
                                                   jstring jpath, jint n_ctx, jint n_threads,
                                                   jint n_gpu_layers) {
     Engine * e = get_engine(h);
@@ -294,7 +294,7 @@ Java_com_pp_localllm_core_NativeEngine_nativeLoad(JNIEnv * env, jclass, jlong h,
 
 extern "C"
 JNIEXPORT jstring JNICALL
-Java_com_pp_localllm_core_NativeEngine_nativeInfo(JNIEnv * env, jclass, jlong h) {
+Java_com_emrys_mikan_core_NativeEngine_nativeInfo(JNIEnv * env, jclass, jlong h) {
     Engine * e = get_engine(h);
     if (!e || !e->model) return env->NewStringUTF("");
     char desc[256] = {0};
@@ -313,7 +313,7 @@ Java_com_pp_localllm_core_NativeEngine_nativeInfo(JNIEnv * env, jclass, jlong h)
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_pp_localllm_core_NativeEngine_nativeReset(JNIEnv * *, jclass, jlong h) {
+Java_com_emrys_mikan_core_NativeEngine_nativeReset(JNIEnv * *, jclass, jlong h) {
     Engine * e = get_engine(h);
     if (!e) return;
     finish_generation(e);
@@ -323,7 +323,7 @@ Java_com_pp_localllm_core_NativeEngine_nativeReset(JNIEnv * *, jclass, jlong h) 
 
 extern "C"
 JNIEXPORT jstring JNICALL
-Java_com_pp_localllm_core_NativeEngine_nativeChat(JNIEnv * env, jclass, jlong h,
+Java_com_emrys_mikan_core_NativeEngine_nativeChat(JNIEnv * env, jclass, jlong h,
                                                   jobjectArray jroles, jobjectArray jcontents,
                                                   jint max_tokens, jfloat temp, jfloat top_p,
                                                   jint top_k, jfloat repeat) {
@@ -400,7 +400,7 @@ Java_com_pp_localllm_core_NativeEngine_nativeChat(JNIEnv * env, jclass, jlong h,
 
 extern "C"
 JNIEXPORT jstring JNICALL
-Java_com_pp_localllm_core_NativeEngine_nativeNextToken(JNIEnv * env, jclass, jlong h) {
+Java_com_emrys_mikan_core_NativeEngine_nativeNextToken(JNIEnv * env, jclass, jlong h) {
     Engine * e = get_engine(h);
     if (!e || !e->generating) return nullptr;
 
@@ -442,14 +442,14 @@ Java_com_pp_localllm_core_NativeEngine_nativeNextToken(JNIEnv * env, jclass, jlo
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_pp_localllm_core_NativeEngine_nativeStop(JNIEnv * *, jclass, jlong h) {
+Java_com_emrys_mikan_core_NativeEngine_nativeStop(JNIEnv * *, jclass, jlong h) {
     Engine * e = get_engine(h);
     if (e) e->stop_flag = true;
 }
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_pp_localllm_core_NativeEngine_nativeUnload(JNIEnv * *, jclass, jlong h) {
+Java_com_emrys_mikan_core_NativeEngine_nativeUnload(JNIEnv * *, jclass, jlong h) {
     Engine * e = get_engine(h);
     if (!e) return;
     if (e->generating) { e->stop_flag = true; finish_generation(e); }
@@ -464,7 +464,7 @@ Java_com_pp_localllm_core_NativeEngine_nativeUnload(JNIEnv * *, jclass, jlong h)
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_pp_localllm_core_NativeEngine_nativeDestroy(JNIEnv * *, jclass, jlong h) {
+Java_com_emrys_mikan_core_NativeEngine_nativeDestroy(JNIEnv * *, jclass, jlong h) {
     Engine * e = get_engine(h);
     if (!e) return;
     if (e->generating) { e->stop_flag = true; finish_generation(e); }

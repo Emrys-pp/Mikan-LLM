@@ -18,7 +18,7 @@ std::string toStr(JNIEnv *env, jstring s) {
 }  // namespace
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_pp_localllm_core_VoiceEngine_nativeInit(JNIEnv *env, jobject, jstring jpath) {
+Java_com_emrys_mikan_core_VoiceEngine_nativeInit(JNIEnv *env, jobject, jstring jpath) {
     const std::string path = toStr(env, jpath);
     if (path.empty()) return 0;
     whisper_context_params cp = whisper_context_default_params();
@@ -29,12 +29,12 @@ Java_com_pp_localllm_core_VoiceEngine_nativeInit(JNIEnv *env, jobject, jstring j
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_pp_localllm_core_VoiceEngine_nativeFree(JNIEnv *, jobject, jlong handle) {
+Java_com_emrys_mikan_core_VoiceEngine_nativeFree(JNIEnv *, jobject, jlong handle) {
     if (handle) whisper_free(reinterpret_cast<whisper_context *>(handle));
 }
 
 extern "C" JNIEXPORT jstring JNICALL
-Java_com_pp_localllm_core_VoiceEngine_nativeTranscribe(
+Java_com_emrys_mikan_core_VoiceEngine_nativeTranscribe(
     JNIEnv *env, jobject, jlong handle, jfloatArray jpcm, jint threads, jstring jlang) {
     auto *ctx = reinterpret_cast<whisper_context *>(handle);
     if (!ctx || !jpcm) return env->NewStringUTF("");
@@ -88,6 +88,6 @@ Java_com_pp_localllm_core_VoiceEngine_nativeTranscribe(
 }
 
 extern "C" JNIEXPORT jstring JNICALL
-Java_com_pp_localllm_core_VoiceEngine_nativeInfo(JNIEnv *env, jobject) {
+Java_com_emrys_mikan_core_VoiceEngine_nativeInfo(JNIEnv *env, jobject) {
     return env->NewStringUTF(whisper_print_system_info());
 }
