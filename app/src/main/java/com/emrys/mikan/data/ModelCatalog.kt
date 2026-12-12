@@ -1,5 +1,9 @@
 package com.emrys.mikan.data
 
+import com.emrys.mikan.Str
+
+import com.emrys.mikan.R
+
 /**
  * Built-in model catalog. Files are plain GGUF, served through a China-friendly mirror.
  * Any other GGUF can be imported from local storage or added by URL.
@@ -36,8 +40,8 @@ object ModelCatalog {
             sizeBytes = 1117320736L,
             url = "$MIRROR/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
             fileName = "qwen2.5-1.5b-instruct-q4_k_m.gguf",
-            note = "响应最快，适合随手问答",
-            tag = "轻量"
+            note = Str.get(R.string.model_note_fast),
+            tag = Str.get(R.string.tag_light)
         ),
         ModelSpec(
             id = "ds-r1-1.5b-q4km",
@@ -46,8 +50,8 @@ object ModelCatalog {
             sizeBytes = 1117320800L,
             url = "$MIRROR/bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF/resolve/main/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf",
             fileName = "DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf",
-            note = "会先推理再回答，速度接近 1.5B 档",
-            tag = "轻量"
+            note = Str.get(R.string.model_note_reasoning),
+            tag = Str.get(R.string.tag_light)
         ),
         ModelSpec(
             id = "qwen25-3b-q4km",
@@ -56,8 +60,8 @@ object ModelCatalog {
             sizeBytes = 2104932768L,
             url = "$MIRROR/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf",
             fileName = "qwen2.5-3b-instruct-q4_k_m.gguf",
-            note = "速度与质量最均衡，多数机型都跑得动",
-            tag = "推荐"
+            note = Str.get(R.string.model_note_balanced),
+            tag = Str.get(R.string.tag_recommended)
         ),
         ModelSpec(
             id = "qwen3-4b-q4km",
@@ -66,8 +70,8 @@ object ModelCatalog {
             sizeBytes = 2497280256L,
             url = "$MIRROR/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf",
             fileName = "Qwen3-4B-Q4_K_M.gguf",
-            note = "推理能力更强，速度略慢",
-            tag = "进阶"
+            note = Str.get(R.string.model_note_stronger),
+            tag = Str.get(R.string.tag_advanced)
         ),
         ModelSpec(
             id = "qwen25-7b-q3km",
@@ -76,8 +80,8 @@ object ModelCatalog {
             sizeBytes = 3808391072L,
             url = "$MIRROR/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/main/qwen2.5-7b-instruct-q3_k_m.gguf",
             fileName = "qwen2.5-7b-instruct-q3_k_m.gguf",
-            note = "更耐聊，但慢，内存紧的机型容易卡",
-            tag = "大杯"
+            note = Str.get(R.string.model_note_chat),
+            tag = Str.get(R.string.tag_large)
         ),
         ModelSpec(
             id = "ds-r1-7b-q3km",
@@ -86,8 +90,8 @@ object ModelCatalog {
             sizeBytes = 3808391136L,
             url = "$MIRROR/bartowski/DeepSeek-R1-Distill-Qwen-7B-GGUF/resolve/main/DeepSeek-R1-Distill-Qwen-7B-Q3_K_M.gguf",
             fileName = "DeepSeek-R1-Distill-Qwen-7B-Q3_K_M.gguf",
-            note = "带思维链的大杯，上下文建议压到 4K",
-            tag = "大杯"
+            note = Str.get(R.string.model_note_chain),
+            tag = Str.get(R.string.tag_large)
         ),
         ModelSpec(
             id = "minicpm41-8b-q4km",
@@ -96,8 +100,8 @@ object ModelCatalog {
             sizeBytes = 4965526048L,
             url = "$MIRROR/openbmb/MiniCPM4.1-8B-GGUF/resolve/main/MiniCPM4.1-8B-Q4_K_M.gguf",
             fileName = "MiniCPM4.1-8B-Q4_K_M.gguf",
-            note = "面壁自研底座，内存吃紧的机型容易被系统杀掉，仅尝鲜",
-            tag = "极限"
+            note = Str.get(R.string.model_note_modelbest),
+            tag = Str.get(R.string.tag_extreme)
         )
     )
 

@@ -5,6 +5,8 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Xml
 import org.xmlpull.v1.XmlPullParser
+import com.emrys.mikan.R
+import com.emrys.mikan.Str
 import java.io.InputStream
 import java.util.zip.ZipInputStream
 
@@ -35,22 +37,22 @@ object DocText {
         val name = displayName(context, uri)
         val lower = name.lowercase()
         val stream = context.contentResolver.openInputStream(uri)
-            ?: error("打不开这个文件")
+            ?: error(Str.get(R.string.doc_err_open))
         stream.use { input ->
             val paragraphs = when {
                 lower.endsWith(".docx") -> paragraphsOfDocx(input)
                 lower.endsWith(".doc") ->
-                    error("这是 2003 版 .doc，请在 Word 里另存为 .docx 再传")
-                lower.endsWith(".pdf") -> error("暂不支持 PDF，请先转成 .docx 或 .txt")
+                    error(Str.get(R.string.doc_err_doc))
+                lower.endsWith(".pdf") -> error(Str.get(R.string.doc_err_pdf))
                 else -> paragraphsOfPlainText(input)
             }.map { it.trim() }.filter { it.isNotEmpty() }
 
-            if (paragraphs.isEmpty()) error("没读到文字（扫描件或纯图片读不出内容）")
+            if (paragraphs.isEmpty()) error(Str.get(R.string.doc_err_empty))
 
             val full = paragraphs.joinToString("\n\n")
             val text = if (full.length > MAX_CHARS) full.take(MAX_CHARS) else full
             val note = if (full.length > MAX_CHARS) {
-                "只读入前 ${MAX_CHARS / 1000}K 字，共 ${full.length / 1000}K 字"
+                Str.get(R.string.doc_truncated_note, MAX_CHARS / 1000, full.length / 1000)
             } else ""
             DocAttachment(
                 name = name,
@@ -70,7 +72,7 @@ object DocText {
                     if (!n.isNullOrBlank()) return n
                 }
             }
-        return uri.lastPathSegment?.substringAfterLast('/') ?: "文档"
+        return uri.lastPathSegment?.substringAfterLast('/') ?: Str.get(R.string.doc_fallback_name)
     }
 
     // ------------------------------------------------------------------ docx
@@ -82,7 +84,7 @@ object DocText {
             if (entry.name == "word/document.xml") return parseWordXml(zip)
             entry = zip.nextEntry
         }
-        error("这个 .docx 里没有正文（可能只是空壳或已损坏）")
+        error(Str.get(R.string.doc_err_no_body))
     }
 
     private fun parseWordXml(input: InputStream): List<String> {

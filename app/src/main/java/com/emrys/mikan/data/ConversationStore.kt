@@ -1,5 +1,9 @@
 package com.emrys.mikan.data
 
+import com.emrys.mikan.Str
+
+import com.emrys.mikan.R
+
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
@@ -35,7 +39,7 @@ data class Conversation(
     companion object {
         fun new(): Conversation {
             val now = System.currentTimeMillis()
-            return Conversation(UUID.randomUUID().toString(), "新对话", now, now, emptyList())
+            return Conversation(UUID.randomUUID().toString(), Str.get(R.string.new_chat), now, now, emptyList())
         }
     }
 }
@@ -125,7 +129,7 @@ class ConversationStore(private val context: Context) {
         }
         return Conversation(
             id = obj.getString("id"),
-            title = obj.optString("title", "对话"),
+            title = obj.optString("title", Str.get(R.string.conversation)),
             createdAt = obj.optLong("createdAt"),
             updatedAt = obj.optLong("updatedAt"),
             messages = msgs,
@@ -136,7 +140,7 @@ class ConversationStore(private val context: Context) {
     /** Derive a short title from the first user message. */
     fun deriveTitle(messages: List<StoredMessage>): String {
         val first = messages.firstOrNull { it.role == "user" }?.content?.trim().orEmpty()
-        if (first.isBlank()) return "新对话"
+        if (first.isBlank()) return Str.get(R.string.new_chat)
         val oneLine = first.replace('\n', ' ').trim()
         return if (oneLine.length <= 18) oneLine else oneLine.take(18) + "…"
     }

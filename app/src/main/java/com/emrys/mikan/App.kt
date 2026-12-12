@@ -1,6 +1,9 @@
 package com.emrys.mikan
 
 import android.app.Application
+import android.content.Context
+import androidx.annotation.StringRes
+import com.emrys.mikan.data.Lang
 import com.emrys.mikan.core.NativeEngine
 import com.emrys.mikan.ui.AppController
 import java.io.File
@@ -14,6 +17,11 @@ class App : Application() {
 
     lateinit var controller: AppController
         private set
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(Lang.wrap(base))
+        Str.context = this
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -44,4 +52,12 @@ class App : Application() {
             previous?.uncaughtException(thread, error)
         }
     }
+}
+
+/** App-language text for code that runs outside a composable: toasts, services, errors. */
+object Str {
+    lateinit var context: Context
+
+    fun get(@StringRes id: Int, vararg args: Any): String =
+        if (args.isEmpty()) context.getString(id) else context.getString(id, *args)
 }

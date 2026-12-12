@@ -47,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.emrys.mikan.R
+import com.emrys.mikan.Str
+import androidx.compose.ui.res.stringResource
 import com.emrys.mikan.data.HfFile
 import com.emrys.mikan.data.HfRepo
 import com.emrys.mikan.data.InstalledModel
@@ -72,15 +74,15 @@ fun ModelsScreen(c: AppController) {
             .padding(horizontal = 18.dp)
     ) {
         Spacer(Modifier.height(14.dp))
-        PageTitle("模型")
+        PageTitle(stringResource(R.string.model))
         Spacer(Modifier.height(16.dp))
 
         // ---------------- installed (quick switcher)
-        SectionLabel("已安装模型")
+        SectionLabel(stringResource(R.string.models_installed))
         if (c.installed.isEmpty()) {
             CardBox {
                 Text(
-                    "还没有模型。点一下推荐列表里的任意一行就能下载，或从文件管理器导入任意 .gguf。",
+                    stringResource(R.string.models_empty),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -92,8 +94,8 @@ fun ModelsScreen(c: AppController) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "正在加载 " + (c.loadingPath.takeIf { it.isNotBlank() }
-                            ?.let { java.io.File(it).nameWithoutExtension } ?: "模型") + "…",
+                        stringResource(R.string.loading_prefix) + (c.loadingPath.takeIf { it.isNotBlank() }
+                            ?.let { java.io.File(it).nameWithoutExtension } ?: stringResource(R.string.model)) + "…",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -116,7 +118,7 @@ fun ModelsScreen(c: AppController) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "下载源",
+                stringResource(R.string.download_source),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
@@ -135,14 +137,14 @@ fun ModelsScreen(c: AppController) {
 
         // ---------------- recommended (download only)
         Spacer(Modifier.height(12.dp))
-        SectionLabel("推荐模型")
+        SectionLabel(stringResource(R.string.models_recommended))
         val rest = ModelCatalog.builtin.filter { spec ->
             c.installed.none { it.file.name.equals(spec.fileName, true) }
         }
         if (rest.isEmpty()) {
             CardBox {
                 Text(
-                    "内置推荐已经全部装好了。",
+                    stringResource(R.string.models_all_installed),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -155,15 +157,15 @@ fun ModelsScreen(c: AppController) {
         }
 
         Spacer(Modifier.height(18.dp))
-        SectionLabel("添加模型")
+        SectionLabel(stringResource(R.string.models_add))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GhostButton("导入文件", Modifier.weight(1f), R.drawable.ic_file) {
+            GhostButton(stringResource(R.string.models_import_file), Modifier.weight(1f), R.drawable.ic_file) {
                 picker.launch(arrayOf("*/*"))
             }
-            GhostButton("从链接", Modifier.weight(1f), R.drawable.ic_link) { importMode = 1 }
+            GhostButton(stringResource(R.string.models_from_url), Modifier.weight(1f), R.drawable.ic_link) { importMode = 1 }
         }
         Spacer(Modifier.height(8.dp))
-        GhostButton("在线搜索 HuggingFace", Modifier.fillMaxWidth(), R.drawable.ic_search) {
+        GhostButton(stringResource(R.string.models_search_hf), Modifier.fillMaxWidth(), R.drawable.ic_search) {
             importMode = 2
         }
 
@@ -178,7 +180,7 @@ fun ModelsScreen(c: AppController) {
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "只认 .gguf 单文件。分片模型（*-00001-of-00002）暂不支持，下载时已自动过滤。",
+                    stringResource(R.string.models_gguf_only),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -233,9 +235,9 @@ private fun InstalledRow(c: AppController, m: InstalledModel) {
                 )
             }
             if (isActive) {
-                Chip("使用中", MaterialTheme.colorScheme.primary)
+                Chip(stringResource(R.string.models_in_use), MaterialTheme.colorScheme.primary)
                 Text(
-                    "卸载",
+                    stringResource(R.string.action_uninstall),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier
@@ -246,19 +248,19 @@ private fun InstalledRow(c: AppController, m: InstalledModel) {
             } else {
                 if (c.loading && c.loadingPath == m.file.absolutePath) {
                     Text(
-                        "加载中…",
+                        stringResource(R.string.loading_ellipsis),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
                     Text(
-                        "加载",
+                        stringResource(R.string.action_load),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 7.dp)
                     )
                 }
-                IconAction(R.drawable.ic_delete, "删除") { c.deleteModel(m) }
+                IconAction(R.drawable.ic_delete, stringResource(R.string.action_delete)) { c.deleteModel(m) }
             }
         }
     }
@@ -303,7 +305,7 @@ private fun RecommendedRow(c: AppController, spec: ModelSpec) {
                 if (dl == null) {
                     Icon(
                         painterResource(R.drawable.ic_download),
-                        contentDescription = "下载 ${spec.name}",
+                        contentDescription = stringResource(R.string.download_model_desc, spec.name),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -326,13 +328,13 @@ private fun RecommendedRow(c: AppController, spec: ModelSpec) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         if (dl.total > 0) "${humanSize(dl.done)} / ${humanSize(dl.total)}"
-                        else "${humanSize(dl.done)} · 等待服务器返回大小",
+                        else Str.get(R.string.dl_waiting_size, humanSize(dl.done)),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.weight(1f))
                     Text(
-                        "取消",
+                        stringResource(R.string.action_cancel),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier
@@ -360,24 +362,24 @@ private fun UrlDialog(c: AppController, onClose: () -> Unit) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(Modifier.padding(20.dp)) {
-                Text("从链接添加", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.url_dialog_title), style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "粘贴 .gguf 的直链地址，会自动下载到应用目录",
+                    stringResource(R.string.url_dialog_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(14.dp))
-                DialogField(url, { url = it }, "https://…gguf", "下载地址")
+                DialogField(url, { url = it }, "https://…gguf", stringResource(R.string.url_field_label))
                 Spacer(Modifier.height(10.dp))
-                DialogField(name, { name = it }, "可留空，自动从链接推断", "显示名称")
+                DialogField(name, { name = it }, stringResource(R.string.url_name_hint), stringResource(R.string.url_name_label))
                 Spacer(Modifier.height(18.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GhostButton("取消", Modifier.weight(1f)) { onClose() }
-                    PrimaryButton("开始下载", Modifier.weight(1f), enabled = url.startsWith("http")) {
+                    GhostButton(stringResource(R.string.action_cancel), Modifier.weight(1f)) { onClose() }
+                    PrimaryButton(stringResource(R.string.action_start_download), Modifier.weight(1f), enabled = url.startsWith("http")) {
                         val fileName = url.substringAfterLast('/').substringBefore('?').ifBlank { "model.gguf" }
                         if (!fileName.endsWith(".gguf", true)) {
-                            c.toast("链接需要指向 .gguf 文件")
+                            c.toast(Str.get(R.string.url_must_be_gguf))
                         } else {
                             c.store.addCustom(name.ifBlank { fileName.removeSuffix(".gguf") }, url, fileName)
                             c.refreshModels()
@@ -445,8 +447,8 @@ private fun HfDialog(c: AppController, onClose: () -> Unit) {
         ) {
             Column(Modifier.padding(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("在线搜索", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                    IconAction(R.drawable.ic_close, "关闭", onClick = onClose)
+                    Text(stringResource(R.string.hf_search_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    IconAction(R.drawable.ic_close, stringResource(R.string.action_close), onClick = onClose)
                 }
                 Spacer(Modifier.height(10.dp))
 
@@ -455,7 +457,7 @@ private fun HfDialog(c: AppController, onClose: () -> Unit) {
                         value = query,
                         onValueChange = { query = it },
                         singleLine = true,
-                        placeholder = { Text("搜索模型仓库", style = MaterialTheme.typography.bodyMedium) },
+                        placeholder = { Text(stringResource(R.string.hf_search_hint), style = MaterialTheme.typography.bodyMedium) },
                         textStyle = MaterialTheme.typography.bodyMedium,
                         shape = RoundedCornerShape(12.dp),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -469,7 +471,7 @@ private fun HfDialog(c: AppController, onClose: () -> Unit) {
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(Modifier.width(8.dp))
-                    PrimaryButton("搜索", icon = R.drawable.ic_search, enabled = !c.hfBusy) {
+                    PrimaryButton(stringResource(R.string.action_search), icon = R.drawable.ic_search, enabled = !c.hfBusy) {
                         c.searchHf(query)
                     }
                 }
@@ -478,7 +480,7 @@ private fun HfDialog(c: AppController, onClose: () -> Unit) {
 
                 when {
                     c.hfBusy -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                        Text("加载中…", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.loading_ellipsis), style = MaterialTheme.typography.bodySmall)
                     }
 
                     c.hfError != null -> Box(
@@ -486,7 +488,7 @@ private fun HfDialog(c: AppController, onClose: () -> Unit) {
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            "出错：${c.hfError}\n可以换用镜像或稍后再试",
+                            run { val err = c.hfError; Str.get(R.string.hf_error, err ?: "") },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -507,7 +509,7 @@ private fun HfDialog(c: AppController, onClose: () -> Unit) {
                         Spacer(Modifier.height(4.dp))
                         if (c.hfFiles.isEmpty()) {
                             Text(
-                                "该仓库没有可用的单文件 GGUF",
+                                stringResource(R.string.hf_no_single_gguf),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(10.dp)
@@ -526,7 +528,7 @@ private fun HfDialog(c: AppController, onClose: () -> Unit) {
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            "输入关键词后点搜索，例如 qwen3 / gemma gguf",
+                            stringResource(R.string.hf_search_tip),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -603,7 +605,7 @@ private fun HfFileRow(c: AppController, repoId: String, f: HfFile) {
                 )
             } else {
                 Text(
-                    "下载",
+                    stringResource(R.string.action_download),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Medium,
@@ -628,7 +630,7 @@ private fun sourceLabel(c: AppController): String = when (c.hfSource) {
     1 -> "hf-mirror.com"
     2 -> "huggingface.co"
     3 -> hostOf(c.hfBase)
-    else -> if (c.mirrorBusy) "检测中…" else "自动 · " + hostOf(c.hfBase)
+    else -> if (c.mirrorBusy) Str.get(R.string.mirror_checking) else Str.get(R.string.mirror_auto_prefix) + hostOf(c.hfBase)
 }
 
 @Composable
@@ -641,13 +643,13 @@ private fun SourceDialog(c: AppController, onClose: () -> Unit) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(Modifier.padding(20.dp)) {
-                Text("下载源", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.download_source), style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(14.dp))
                 listOf(
-                    0 to "自动（按 IP 选择）",
-                    1 to "国内镜像 hf-mirror.com",
-                    2 to "官方 huggingface.co",
-                    3 to "自定义地址"
+                    0 to stringResource(R.string.mirror_auto),
+                    1 to stringResource(R.string.mirror_cn),
+                    2 to stringResource(R.string.mirror_official),
+                    3 to stringResource(R.string.mirror_custom)
                 ).forEach { (value, label) ->
                     Row(
                         Modifier
@@ -683,7 +685,7 @@ private fun SourceDialog(c: AppController, onClose: () -> Unit) {
                             modifier = Modifier.weight(1f)
                         )
                         Text(
-                            if (c.mirrorBusy) "检测中…" else "重新检测",
+                            if (c.mirrorBusy) stringResource(R.string.mirror_checking) else stringResource(R.string.mirror_recheck),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
@@ -710,7 +712,7 @@ private fun SourceDialog(c: AppController, onClose: () -> Unit) {
                             modifier = Modifier.fillMaxWidth()
                         )
                         Spacer(Modifier.height(10.dp))
-                        GhostButton("保存", Modifier.fillMaxWidth()) {
+                        GhostButton(stringResource(R.string.action_save), Modifier.fillMaxWidth()) {
                             c.updateHfCustomBase(custom)
                             onClose()
                         }
@@ -722,7 +724,7 @@ private fun SourceDialog(c: AppController, onClose: () -> Unit) {
                     )
                 }
                 Spacer(Modifier.height(14.dp))
-                GhostButton("关闭", Modifier.fillMaxWidth()) { onClose() }
+                GhostButton(stringResource(R.string.action_close), Modifier.fillMaxWidth()) { onClose() }
             }
         }
     }

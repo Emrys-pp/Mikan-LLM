@@ -1,5 +1,7 @@
 package com.emrys.mikan.core
 
+import com.emrys.mikan.R
+import com.emrys.mikan.Str
 import com.emrys.mikan.data.SearchHit
 import com.emrys.mikan.data.WebSearch
 
@@ -45,7 +47,8 @@ object DeepSearch {
         // region-locked page, engine blocked) must not spin forever — the model answers alone.
         while (rounds < cap) {
             rounds++
-            onStage(if (rounds == 1) "正在搜索：$query" else "第 $rounds 轮搜索：$query")
+            onStage(if (rounds == 1) Str.get(R.string.search_stage_query, query)
+                    else Str.get(R.string.search_stage_round, rounds, query))
             val got = WebSearch.search(query, engine, searxUrl, count)
             if (got.isNotEmpty()) hits = (hits + got).distinctBy { it.url }.take(count)
             if (hits.isNotEmpty() && enough(question, hits)) break
@@ -60,7 +63,7 @@ object DeepSearch {
             return Outcome(emptyList(), query, rounds, exhausted = true)
         }
 
-        onStage("正在读取网页正文")
+        onStage(Str.get(R.string.search_reading))
         hits = hits.mapIndexed { i, h ->
             if (i >= 2) h
             else {
@@ -77,15 +80,15 @@ object DeepSearch {
 
     private fun rewrite(question: String, previous: String?, context: String = ""): String {
         val sys = buildString {
-            append("你是搜索助手。把用户的问题改写成适合搜索引擎的关键词：")
-            append("去掉语气词、客套话和问句结构，保留专有名词、时间、地点、数量；")
-            append("不超过 20 个字；只输出关键词本身，不要解释、不要引号。")
+            append(Str.get(R.string.search_kw_1))
+            append(Str.get(R.string.search_kw_2))
+            append(Str.get(R.string.search_kw_3))
             if (context.isNotBlank()) {
-                append("对话上文（只用来判断主题，不要照抄）：${context.take(160)}。")
-                append("如果这次的输入只是追问（比如「详细一点」「举个例子」），")
-                append("请结合上文给出真正的主题关键词，不要搜「详细」「具体」这类空词。")
+                append(Str.get(R.string.search_kw_context, context.take(160)))
+                append(Str.get(R.string.search_kw_4))
+                append(Str.get(R.string.search_kw_5))
             }
-            if (previous != null) append("上一次用的是「$previous」，没有找到有用资料，这次换一种说法。")
+            if (previous != null) append(Str.get(R.string.search_kw_prev, previous))
         }
         val out = runCatching {
             LlmEngine.generate(
@@ -103,8 +106,8 @@ object DeepSearch {
 
     private fun enough(question: String, hits: List<SearchHit>): Boolean {
         val ctx = hits.take(4).joinToString("\n") { "- ${it.title}：${it.snippet.take(90)}" }
-        val sys = "判断下面的搜索摘要是否足以回答用户的问题。只输出一个词：够 或 不够。"
-        val user = "问题：$question\n\n搜索摘要：\n$ctx"
+        val sys = Str.get(R.string.search_judge)
+        val user = Str.get(R.string.search_judge_user, question, ctx)
         val out = runCatching {
             LlmEngine.generate(
                 listOf(ChatMessage("system", sys), ChatMessage("user", user)),
@@ -112,6 +115,6 @@ object DeepSearch {
             )
         }.getOrDefault("")
         // only a clear "不够" triggers a second round; anything ambiguous keeps the results
-        return !out.contains("不够")
+        return !out.lowercase().contains(Str.get(R.string.search_not_enough).lowercase())
     }
 }

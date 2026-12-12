@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.emrys.mikan.R
+import androidx.compose.ui.res.stringResource
 
 // ------------------------------------------------------------------ parsing
 
@@ -405,7 +406,7 @@ private fun CopyIcon(onClick: () -> Unit) {
     ) {
         Icon(
             painterResource(R.drawable.ic_copy),
-            contentDescription = "复制",
+            contentDescription = stringResource(R.string.action_copy),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(15.dp)
         )

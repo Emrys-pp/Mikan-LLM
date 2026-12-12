@@ -1,5 +1,8 @@
 package com.emrys.mikan.data
 
+import com.emrys.mikan.R
+import com.emrys.mikan.Str
+
 import android.content.Context
 import android.content.SharedPreferences
 
@@ -54,10 +57,10 @@ class Prefs(context: Context) {
      */
     var systemPrompt: String
         get() {
-            val stored = sp.getString("system_prompt", null) ?: return DEFAULT_SYSTEM_PROMPT
+            val stored = sp.getString("system_prompt", null) ?: return defaultPrompt
             if (stored == LEGACY_PROMPT) {
-                sp.edit().putString("system_prompt", DEFAULT_SYSTEM_PROMPT).commit()
-                return DEFAULT_SYSTEM_PROMPT
+                sp.edit().putString("system_prompt", defaultPrompt).commit()
+                return defaultPrompt
             }
             return stored
         }
@@ -165,6 +168,11 @@ class Prefs(context: Context) {
         set(v) = sp.edit().putString("custom_models", v).apply()
 
     /** 0 = follow system, 1 = light, 2 = dark */
+    /** In-app language: [Lang.SYSTEM] or a BCP-47 tag from [Lang.TAGS]. */
+    var lang: String
+        get() = sp.getString("lang", Lang.SYSTEM) ?: Lang.SYSTEM
+        set(v) = sp.edit().putString("lang", v).apply()
+
     var themeMode: Int
         get() = sp.getInt("theme_mode", 0)
         set(v) = sp.edit().putInt("theme_mode", v).apply()
@@ -240,8 +248,8 @@ class Prefs(context: Context) {
     companion object {
         const val LEGACY_PROMPT = "你是一个运行在本地设备上的中文助手，回答简洁、准确、有条理。"
 
-        const val DEFAULT_SYSTEM_PROMPT =
-            "你是一个运行在本地设备上的中文助手。回答要完整、具体：先给结论，再展开必要的说明，" +
-                "可以分点时用列表。不要只回一句话。"
+        /** Localized fallback when the user has not entered a custom prompt. */
+        private val defaultPrompt: String
+            get() = Str.get(R.string.default_system_prompt)
     }
 }

@@ -1,11 +1,13 @@
 package com.emrys.mikan.ui
 
+import android.content.Context
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.emrys.mikan.App
+import com.emrys.mikan.data.Lang
 
 class MainActivity : ComponentActivity() {
 

@@ -1,0 +1,80 @@
+1|search_reading|Reading page content
+2|search_kw_1|You are a search assistant. Rewrite the user's question as keywords for a search engine:
+3|search_kw_2|Drop filler words, pleasantries and question phrasing; keep proper nouns, dates, places and quantities;
+4|search_kw_3|No more than 20 characters; output only the keywords themselves, with no explanation and no quotation marks.
+5|search_kw_4|If the input is only a follow-up (such as "tell me more" or "give an example"),
+6|search_kw_5|use the earlier conversation to work out the real topic keywords. Do not search for empty words like "detail" or "example".
+7|search_judge|Decide whether the search snippets below are enough to answer the user's question. Reply with one word only: enough, or not enough.
+8|-|-|skip
+9|-|-|skip
+10|plan_phase_creative|Splitting
+11|plan_phase_task|Planning
+12|unit_section|section
+13|unit_part|part
+14|plan_task|Task:
+15|plan_now_write|Now write only %2$s %1$d: %3$s
+16|plan_write_direct|This time write the body text directly: no thinking process, no notes in brackets, no restating of the request.
+17|plan_outline_rules|Only these lines: no numbering, no explanation, no questions to the user.
+18|plan_tone_creative|Narrate directly.
+19|plan_part_rules|No title, no numbering, no wording like "part N", no explanation, no summary of the whole piece, and do not rewrite what earlier parts already covered.
+20|outline_1|Opening: establish the protagonist, the situation and what they want right now
+21|outline_2|Setup: plant a clue that only pays off later
+22|outline_3|Development: an obstacle appears and the conflict escalates step by step
+23|outline_4|Turn: something unexpected happens and the protagonist has to change course
+24|outline_5|Resolution: the conflict is settled, with a closing line that lingers
+25|adb_not_connected|Not connected
+26|shell_no_output|No output
+27|shell_diag_no_channel|No shell channel: wireless debugging is not connected
+28|log_connected|adb=connected
+29|log_not_connected|not connected
+30|log_not_tried|not attempted
+31|log_items|items;
+32|err_model_not_loaded|The model is not loaded yet
+33|err_voice_lib|The speech library is not loaded
+34|err_voice_model|Failed to load the speech model (the file may be incomplete)
+35|err_addr_format|The address should be written as IP:port
+36|err_port_not_found|Wireless debugging port not found (check that wireless debugging is on)
+37|err_shell_offline|ERR: wireless debugging is not connected
+38|err_shell_timeout|ERR: timed out
+39|new_chat|New chat
+40|conversation|Conversation
+41|doc_err_open|Can't open this file
+42|doc_err_doc|This is a legacy .doc file. Save it as .docx in Word and attach that instead
+43|doc_err_pdf|PDF is not supported yet. Convert it to .docx or .txt first
+44|doc_err_empty|No text was found (scanned pages and pure images can't be read)
+45|doc_fallback_name|Document
+46|doc_err_no_body|This .docx has no body text (it may be empty or damaged)
+47|-|-|skip
+48|-|-|skip
+49|-|-|skip
+50|model_note_fast|Fastest responses, good for quick questions
+51|tag_light|Light
+52|model_note_reasoning|Thinks before it answers, nearly as fast as the 1.5B class
+53|model_note_balanced|Best balance of speed and quality, runs on most devices
+54|tag_recommended|Recommended
+55|model_note_stronger|Stronger reasoning, slightly slower
+56|tag_advanced|Advanced
+57|model_note_chat|Better at long conversations, but slow, and may lag on devices with little memory
+58|tag_large|Large
+59|model_note_chain|Large model with a chain of thought; keep the context at 4K
+60|model_note_modelbest|ModelBest's own base model. On low-memory devices the system may kill it, so this is for trying out only
+61|tag_extreme|Extreme
+62|-|-|skip
+63|default_system_prompt|You are an assistant running locally on this device. Answer fully and concretely: give the conclusion first, then the explanation it needs, and use lists where they help. Never answer with a single sentence.
+64|-|-|skip
+65|cancelled|Cancelled
+66|voice_err_rename|Couldn't rename the temporary file
+67|download_failed|Download failed
+68|voice_note_fast|Fast and usable for Chinese; weaker punctuation when Chinese and English are mixed
+69|voice_note_punct|Clearly better Chinese punctuation, a bit slower
+70|api_switch_unavailable|Model switching is unavailable
+71|model_not_loaded|No model loaded
+72|sample_hello|Hello
+73|api_starting|Starting…
+74|api_not_ready|The app has not been initialized yet
+75|api_port_busy|Startup failed: the port is already in use
+76|api_channel_name|LAN API
+77|api_notif_title|Local model API running
+78|api_ip_placeholder|device LAN IP
+79|api_title|LAN API
+80|state_running|Running

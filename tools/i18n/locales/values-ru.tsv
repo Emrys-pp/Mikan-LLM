@@ -1,0 +1,190 @@
+action_back	Назад
+action_cancel	Отмена
+action_close	Закрыть
+action_collapse	Свернуть
+action_expand	Развернуть
+action_connect	Подключить
+action_disconnect	Отключить
+action_copy	Копировать
+action_delete	Удалить
+action_download	Скачать
+action_edit	Изменить
+action_load	Загрузить
+action_lock	Блокировка экрана
+action_new_chat	Новый чат
+action_open_settings	Открыть настройки
+action_pick	Выбрать
+action_regenerate	Перегенерировать
+action_remove	Убрать
+action_restore_defaults	Сбросить
+action_retry	Повторить
+action_save	Сохранить
+action_search	Поиск
+action_send	Отправить
+action_start_download	Начать загрузку
+action_stop	Стоп
+action_uninstall	Удалить
+action_later	Позже
+action_add_url	Добавить модель
+action_attach	Добавить файл
+action_import	Импорт файла GGUF
+action_clear	Очистить
+action_clear_history	Удалить все диалоги
+action_web	Веб
+tab_api	API
+tab_chat	Чат
+tab_models	Модели
+tab_settings	Настройки
+style_brief	Кратко
+style_standard	Стандарт
+style_detailed	Подробно
+theme_system	Система
+theme_light	Светлая
+theme_dark	Тёмная
+state_done	Готово
+state_installed	Установлено
+state_running	Выполняется
+state_stopped	Остановлено
+state_stopped_plan	Остановлено
+tag_advanced	Продвинутый
+tag_extreme	Экстрим
+tag_large	Большой
+tag_light	Лёгкий
+tag_recommended	Рекомендуется
+count_conversations	%1$d
+count_items	%1$d шт.
+count_messages_short	 сообщений
+count_models	%1$d
+count_rounds	%1$d раундов
+about_mikan	О Mikan
+about_title	О программе
+about_features	Возможности
+about_licenses	Лицензии ПО с открытым кодом
+about_privacy	Конфиденциальность
+about_row_version	Версия %1$s · Лицензии и благодарности
+about_copy_crash	Копировать последний журнал сбоя
+about_copy_link	Копировать ссылку
+about_open_browser	Открыть в браузере
+about_github	Страница проекта на GitHub
+by_emrys	by Emrys
+lang_system	Система
+model	Модель
+model_not_loaded	Модель не загружена
+model_sheet_title	Модель не загружена. Выберите её
+chat_history	Диалоги
+chat_history_long	История диалогов
+conversation	Диалог
+hint_input	Введите сообщение…
+storage_models	Файлы моделей
+storage_model_count	Модели
+models_add	Добавить модель
+models_all_installed	Все рекомендованные модели установлены.
+models_empty	Моделей пока нет. Нажмите строку в списке рекомендаций для загрузки или импортируйте любой .gguf из файлового менеджера.
+models_from_url	По ссылке
+models_gguf_only	Только одиночный .gguf. Составные модели (*-00001-of-00002) не поддерживаются и исключаются из поиска.
+models_import_file	Импорт файла
+models_in_use	Используется
+models_installed	Установленные модели
+models_recommended	Рекомендованные модели
+models_search_hf	Поиск на HuggingFace
+api_title	Локальный API
+api_start	Запустить сервис
+api_stop	Остановить сервис
+api_starting	Запуск…
+api_field_address	Адрес
+api_field_key	Ключ API
+api_field_model	ID модели
+api_field_title	Название
+api_ep_completion	Дополнение
+api_ep_docs	Документация API
+api_ep_health	Статус
+api_ep_models	Список моделей
+api_ep_switch	Смена модели
+api_ep_web	Веб-чат
+api_endpoints	Доступные точки
+api_port_label	Порт
+api_passphrase_short	Пароль
+api_copy_address	Копировать адрес
+api_copy_web	Копировать веб-адрес
+api_channel_name	Локальный API
+api_address_copied	Адрес скопирован
+api_key_copied	Ключ API скопирован
+api_model_copied	ID модели скопирован
+api_title_copied	Название скопировано
+api_four_copied	Все четыре строки скопированы
+api_copy_web_done	Веб-адрес скопирован
+api_qr_desc	QR-код адреса API
+api_scan_web	Сканируйте, чтобы открыть веб-чат
+api_need_model	Перед запуском сервиса загрузите модель
+api_not_ready	Приложение ещё не инициализировано
+api_notif_title	Локальный API работает
+api_switch_unavailable	Смена модели недоступна
+api_bearer_hint	Клиенты должны отправлять Authorization: Bearer <пароль>
+api_access_control	Контроль доступа
+apps_filter_all	Все
+apps_filter_keep	Оставить
+apps_filter_stop	Остановить
+apps_not_running	Не запущено
+apps_mem_unavailable	Память недоступна
+apps_reading_mem	Чтение использования памяти
+apps_stop_count	Остановить %1$d · всего %2$d
+avg_speed	Ср. %1$s ток/с
+connect_failed	Не удалось подключиться: %1$s
+pair_failed_fmt	Не удалось связать: %1$s
+pair_ok_connect_failed	Связано, но подключение не удалось: %1$s
+search_reading	Чтение содержимого страниц
+sources_count	Источники %1$d
+seconds_suffix	 · %1$d с
+steps_count	%1$d шагов
+steps_value	%1$d шагов
+threads_value	%1$d из %2$d ядер
+tokens_so_far	всего %1$d ток.
+measured_speed	(измерено %1$s)
+stats_pending	Измерение…
+mem_empty	Память --
+mem_unlimited	Без ограничений
+mirror_auto	Авто (по IP)
+mirror_auto_prefix	Авто ·
+mirror_checking	Проверка…
+mirror_cn	Китайское зеркало hf-mirror.com
+mirror_custom	Свой адрес
+mirror_official	Официальный huggingface.co
+mirror_recheck	Проверить снова
+switched_to	Переключено на %1$s
+sample_hello	Привет
+extreme_failed	Экстрим-режим не удался
+extreme_stopped_apps	Остановлено приложений: %1$d
+extreme_skipped	Нет shell-канала (беспроводная отладка не подключена), пропущено
+dl_waiting_size	%1$s · ожидание размера с сервера
+download_done	Загружено %1$s
+download_failed	Загрузка не удалась
+download_failed_fmt	Загрузка не удалась: %1$s
+import_done	Импортировано %1$s
+import_failed	Импорт не удался: %1$s
+load_failed	Не удалось загрузить: %1$s
+hf_error	Ошибка: %1$s
+Попробуйте зеркало или повторите позже
+hf_search_hint	Поиск репозиториев моделей
+hf_search_tip	Введите ключевое слово, напр. qwen3 / gemma gguf
+hf_search_title	Онлайн-поиск
+importing	Импорт…
+loading_ellipsis	Загрузка…
+loading_prefix	Загрузка
+load_model_first	Сначала загрузите модель
+deep_think	Глубокое мышление
+deep_think_steps	Мышление · %1$d
+web_material_header	
+
+[Найденные материалы]
+
+voice_mode_system	Система
+voice_mode_auto	Авто
+voice_mode_offline	Оффлайн
+voice_hold_to_talk	Удерживайте, чтобы говорить
+voice_release	Отпустить, чтобы отправить
+voice_recognizing	Распознавание…
+voice_transcribing	Транскрибация аудио %1$.1fs…
+voice_model_ready	%1$s готово
+voice_offline_models	Оффлайн-голосовые модели
+voice_source_system	Системное распознавание %1$.1fs
+voice_too_short	Слишком коротко (%1$.1fs)

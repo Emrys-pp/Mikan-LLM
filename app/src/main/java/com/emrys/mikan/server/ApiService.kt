@@ -12,6 +12,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import com.emrys.mikan.App
+import com.emrys.mikan.Str
 import com.emrys.mikan.R
 import com.emrys.mikan.core.LlmEngine
 import com.emrys.mikan.data.Prefs
@@ -74,9 +75,9 @@ class ApiService : Service() {
         val tokens = LlmEngine.liveTokens
         val speed = LlmEngine.tokensPerSecond
         return if (speed > 0f) {
-            "生成中 · $tokens tokens · %.1f tok/s".format(speed)
+            Str.get(R.string.api_generating_speed, tokens, speed)
         } else {
-            "生成中 · $tokens tokens"
+            Str.get(R.string.api_generating, tokens)
         }
     }
 
@@ -92,7 +93,7 @@ class ApiService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // must be called within 5s of startForegroundService()
-        startForeground(NOTIFICATION_ID, buildNotification("正在启动…"))
+        startForeground(NOTIFICATION_ID, buildNotification(Str.get(R.string.api_starting)))
         if (intent?.action == ACTION_STOP) {
             stopServer()
             stopSelf()
@@ -111,7 +112,7 @@ class ApiService : Service() {
                 // The controller owns model state, so route switches through it; a service can
                 // outlive a not-yet-created controller only in theory, hence runCatching.
                 runCatching { (application as App).controller.switchModelBlocking(path) }
-                    .getOrElse { "应用尚未初始化" }
+                    .getOrElse { Str.get(R.string.api_not_ready) }
             }
             s.start()
             server = s
@@ -123,7 +124,7 @@ class ApiService : Service() {
             handler.postDelayed(ticker, 700)
         } catch (e: Exception) {
             ApiState.running = false
-            startForeground(NOTIFICATION_ID, buildNotification("启动失败：端口被占用"))
+            startForeground(NOTIFICATION_ID, buildNotification(Str.get(R.string.api_port_busy)))
             stopSelf()
         }
     }
@@ -138,7 +139,7 @@ class ApiService : Service() {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
-                CHANNEL_ID, "局域网 API", NotificationManager.IMPORTANCE_LOW
+                CHANNEL_ID, Str.get(R.string.api_channel_name), NotificationManager.IMPORTANCE_LOW
             )
             manager.createNotificationChannel(channel)
         }
@@ -152,7 +153,7 @@ class ApiService : Service() {
         val ip = ApiState.address.ifBlank { "0.0.0.0" }
         val body = text ?: "http://$ip:${ApiState.port}/v1"
         return Notification.Builder(this, CHANNEL_ID)
-            .setContentTitle("本地模型 API 运行中")
+            .setContentTitle(Str.get(R.string.api_notif_title))
             .setContentText(body)
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setContentIntent(pi)

@@ -1,5 +1,7 @@
 package com.emrys.mikan.ui
 
+import com.emrys.mikan.Str
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -60,7 +62,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import android.app.Activity
+import android.os.Build
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import com.emrys.mikan.data.Lang
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.emrys.mikan.data.Prefs
@@ -88,66 +96,70 @@ fun SettingsScreen(c: AppController) {
             .padding(horizontal = 18.dp)
     ) {
         Spacer(Modifier.height(14.dp))
-        PageTitle("设置")
+        PageTitle(stringResource(R.string.tab_settings))
         Spacer(Modifier.height(18.dp))
 
         // ---------------- appearance
-        SectionLabel("外观")
+        SectionLabel(stringResource(R.string.settings_appearance))
         CardBox {
-            Text("主题", style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.bodyLarge)
+            Spacer(Modifier.height(10.dp))
+            LanguagePicker(c)
+            Spacer(Modifier.height(14.dp))
+            Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(10.dp))
             Segmented(
-                options = listOf(0 to "跟随系统", 1 to "浅色", 2 to "深色"),
+                options = listOf(0 to stringResource(R.string.theme_system), 1 to stringResource(R.string.theme_light), 2 to stringResource(R.string.theme_dark)),
                 selected = c.themeMode
             ) { c.updateTheme(it) }
         }
 
         // ---------------- chat behaviour
         Spacer(Modifier.height(20.dp))
-        SectionLabel("对话")
+        SectionLabel(stringResource(R.string.conversation))
         CardBox {
             SettingRow(
-                "启动时新建对话",
-                if (c.startNewChat) "每次打开应用都从空白对话开始，旧对话保存在历史里"
-                else "打开就回到上次那条对话，接着聊"
+                stringResource(R.string.setting_new_chat_on_start),
+                if (c.startNewChat) stringResource(R.string.setting_new_chat_on)
+                else stringResource(R.string.setting_new_chat_off)
             ) {
                 Toggle(c.startNewChat) { c.updateStartNewChat(it) }
             }
             Spacer(Modifier.height(6.dp))
             SettingRow(
-                "启动时加载上次的模型",
-                if (c.autoLoadModel) "打开应用就把上次用的那个模型读进内存，直接能问；只加载这一个"
-                else "打开应用先不占内存，去模型页点了才加载"
+                stringResource(R.string.setting_autoload),
+                if (c.autoLoadModel) stringResource(R.string.setting_autoload_on)
+                else stringResource(R.string.setting_autoload_off)
             ) {
                 Toggle(c.autoLoadModel) { c.updateAutoLoadModel(it) }
             }
             Divider(Modifier.padding(vertical = 8.dp))
             SliderSetting(
-                title = "深度思考默认步数",
+                title = stringResource(R.string.setting_plan_steps),
                 value = c.bigTaskSteps.toFloat(),
                 range = 2f..6f,
                 steps = 3,
-                format = { "${it.roundToInt()} 步" },
+                format = { Str.get(R.string.steps_value, it.roundToInt()) },
                 onCommit = { c.updateBigTaskSteps(it.roundToInt()) }
             )
         }
 
         // ---------------- security & performance
         Spacer(Modifier.height(20.dp))
-        SectionLabel("安全与性能")
+        SectionLabel(stringResource(R.string.settings_security))
         CardBox {
             SettingRow(
-                "禁止应用内截屏",
-                if (c.secureScreen) "这个界面截不了图、录屏是黑的，最近任务里也看不到内容"
-                else "关着的时候可以正常截图"
+                stringResource(R.string.setting_secure_screen),
+                if (c.secureScreen) stringResource(R.string.setting_secure_on)
+                else stringResource(R.string.setting_secure_off)
             ) {
                 Toggle(c.secureScreen) { c.updateSecureScreen(it) }
             }
             Divider(Modifier.padding(vertical = 8.dp))
             SettingRow(
-                "极限模式",
-                if (c.extremeMode) "生成前停掉其他应用，把内存让给模型"
-                else "关着不动别的应用"
+                stringResource(R.string.setting_extreme),
+                if (c.extremeMode) stringResource(R.string.setting_extreme_on)
+                else stringResource(R.string.setting_extreme_off)
             ) {
                 Toggle(c.extremeMode) { c.updateExtremeMode(it) }
             }
@@ -155,9 +167,9 @@ fun SettingsScreen(c: AppController) {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     when {
-                        c.extremeShizuku -> c.shizukuNote.ifBlank { "shell 通道可用。开关关掉的应用不会被停。" }
+                        c.extremeShizuku -> c.shizukuNote.ifBlank { stringResource(R.string.extreme_shell_ready) }
                         c.shizukuNote.isNotBlank() -> c.shizukuNote
-                        else -> "还没有 shell 通道：点「无线调试」配对并连接。"
+                        else -> stringResource(R.string.extreme_shell_missing)
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = if (c.extremeShizuku) MaterialTheme.colorScheme.primary
@@ -166,29 +178,29 @@ fun SettingsScreen(c: AppController) {
                 Spacer(Modifier.height(8.dp))
                 val counts = c.extremeCounts()
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GhostButton("无线调试", Modifier.weight(1f)) { showAdb = true }
-                    GhostButton("管理应用（${counts.first}）", Modifier.weight(1f)) { showWhitelist = true }
+                    GhostButton(stringResource(R.string.adb_wireless), Modifier.weight(1f)) { showAdb = true }
+                    GhostButton(Str.get(R.string.manage_apps_count, counts.first), Modifier.weight(1f)) { showWhitelist = true }
                 }
                 Spacer(Modifier.height(4.dp))
                 SettingRow(
-                    "打开 App 自动连接",
-                    if (c.adbAuto) "每次启动自己找回端口重连，不用再点「连接」"
-                    else "启动后停在未连接，要在「无线调试」里手动连"
+                    stringResource(R.string.setting_adb_auto),
+                    if (c.adbAuto) stringResource(R.string.setting_adb_auto_on)
+                    else stringResource(R.string.setting_adb_auto_off)
                 ) {
                     Toggle(c.adbAuto) { c.updateAdbAuto(it) }
                 }
 
                 Spacer(Modifier.height(10.dp))
-                Text("停止方式", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.setting_stop_method), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(6.dp))
                 Segmented(
-                    options = listOf(0 to "结束进程", 1 to "禁用（更强）"),
+                    options = listOf(0 to stringResource(R.string.stop_force_stop), 1 to stringResource(R.string.stop_disable)),
                     selected = c.extremeMethod
                 ) { c.updateExtremeMethod(it) }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    if (c.extremeMethod == 0) "结束进程就够用，系统需要时会自己把它拉起来，通知不受影响。"
-                    else "禁用能挡住自动拉起，但生成结束会立刻恢复；中途崩溃的话下次打开应用也会恢复。",
+                    if (c.extremeMethod == 0) stringResource(R.string.stop_force_stop_desc)
+                    else stringResource(R.string.stop_disable_desc),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -205,18 +217,18 @@ fun SettingsScreen(c: AppController) {
 
         // ---------------- web
         Spacer(Modifier.height(20.dp))
-        SectionLabel("网页端")
+        SectionLabel(stringResource(R.string.settings_web))
         CardBox {
             SettingRow(
-                "网页对话写入本地记录",
-                if (c.webSync) "浏览器里聊的内容会存进这里的对话列表，两边都能看"
-                else "网页端只做一次性的问答，不留记录"
+                stringResource(R.string.setting_web_sync),
+                if (c.webSync) stringResource(R.string.setting_web_sync_on)
+                else stringResource(R.string.setting_web_sync_off)
             ) {
                 Toggle(c.webSync) { c.updateWebSync(it) }
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "网页端也有「深度思考」，步数在网页上自己选。",
+                stringResource(R.string.setting_web_think),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -224,40 +236,40 @@ fun SettingsScreen(c: AppController) {
 
         // ---------------- voice input
         Spacer(Modifier.height(20.dp))
-        SectionLabel("语音输入")
+        SectionLabel(stringResource(R.string.settings_voice))
         CardBox {
-            SettingRow("启用语音输入", "关闭后输入框不再显示麦克风，语音库也不会被加载") {
+            SettingRow(stringResource(R.string.setting_voice_enable), stringResource(R.string.setting_voice_enable_desc)) {
                 Toggle(c.voiceEnabled) { c.updateVoiceEnabled(it) }
             }
             if (c.voiceEnabled) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "按住麦克风说话，松手出字；按住时往上滑再松手 = 取消。",
+                    stringResource(R.string.setting_voice_howto),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(12.dp))
                 Segmented(
-                    options = listOf(0 to "自动", 1 to "系统", 2 to "离线"),
+                    options = listOf(0 to stringResource(R.string.voice_mode_auto), 1 to stringResource(R.string.voice_mode_system), 2 to stringResource(R.string.voice_mode_offline)),
                     selected = c.voiceMode
                 ) { c.updateVoiceMode(it) }
                 Spacer(Modifier.height(6.dp))
                 Text(
                     when (c.voiceMode) {
-                        1 -> "只用系统识别（设备自带语音服务）。更快，但多数国产机型需要联网。"
-                        2 -> "只用本地 Whisper，断网也能用；转写比系统慢，但音频不出设备。"
-                        else -> "有网先用系统识别；断网或系统报网络错误时自动切本地 Whisper。"
+                        1 -> stringResource(R.string.voice_mode_system_desc)
+                        2 -> stringResource(R.string.voice_mode_offline_desc)
+                        else -> stringResource(R.string.voice_mode_auto_desc)
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
-                SettingRow("松手直接发送", "关闭时只把文字填进输入框，自己改完再发") {
+                SettingRow(stringResource(R.string.setting_voice_send), stringResource(R.string.setting_voice_send_desc)) {
                     Toggle(c.voiceAutoSend) { c.updateVoiceAutoSend(it) }
                 }
 
                 Spacer(Modifier.height(10.dp))
-                Text("离线模型", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.voice_offline_models), style = MaterialTheme.typography.bodyLarge)
                 VoiceStore.MODELS.forEach { m ->
                     val installed = c.voiceInstalled.contains(m.id)
                     val downloading = c.voiceDownloading == m.fileName
@@ -282,13 +294,13 @@ fun SettingsScreen(c: AppController) {
                             )
                             installed -> Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    "已安装",
+                                    stringResource(R.string.state_installed),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 Spacer(Modifier.width(10.dp))
                                 Text(
-                                    "删除",
+                                    stringResource(R.string.action_delete),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.error,
                                     modifier = Modifier
@@ -298,7 +310,7 @@ fun SettingsScreen(c: AppController) {
                                 )
                             }
                             else -> Text(
-                                "下载",
+                                stringResource(R.string.action_download),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
@@ -311,7 +323,7 @@ fun SettingsScreen(c: AppController) {
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "都装时优先用体积更大的那个。一次只说一两句话，识别速度取决于音频长度。",
+                    stringResource(R.string.voice_models_hint),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -320,37 +332,37 @@ fun SettingsScreen(c: AppController) {
 
         // ---------------- background
         Spacer(Modifier.height(20.dp))
-        SectionLabel("后台运行")
+        SectionLabel(stringResource(R.string.settings_background))
         CardBox {
             SettingRow(
-                "电池优化",
-                "把本应用设为「无限制」，锁屏或切到后台时接口和长回答不会被系统冻结"
+                stringResource(R.string.setting_battery),
+                stringResource(R.string.setting_battery_desc)
             ) {
-                TextButton(onClick = { c.openBatterySettings() }) { Text("去设置") }
+                TextButton(onClick = { c.openBatterySettings() }) { Text(stringResource(R.string.action_open_settings)) }
             }
         }
 
         // ---------------- answer style
         Spacer(Modifier.height(20.dp))
-        SectionLabel("回答风格")
+        SectionLabel(stringResource(R.string.settings_answer_style))
         CardBox {
             Segmented(
-                options = listOf(0 to "简洁", 1 to "标准", 2 to "详细"),
+                options = listOf(0 to stringResource(R.string.style_brief), 1 to stringResource(R.string.style_standard), 2 to stringResource(R.string.style_detailed)),
                 selected = c.answerStyle
             ) { c.updateAnswerStyle(it) }
             Spacer(Modifier.height(10.dp))
             Text(
                 when (c.answerStyle) {
-                    0 -> "只回一两句，速度快，适合随手查。最大输出自动设为 512。"
-                    2 -> "先给结论再分点展开，适合写东西。最大输出自动设为 2048，会慢一些。"
-                    else -> "完整回答，先给结论再补充两句。这是默认值，最大输出 1024。"
+                    0 -> stringResource(R.string.style_brief_desc)
+                    2 -> stringResource(R.string.style_detailed_desc)
+                    else -> stringResource(R.string.style_standard_desc)
                 },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                "小模型答得太短，通常不是模型不行，而是提示词让它「简洁」。选标准或详细试试。",
+                stringResource(R.string.style_hint),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -358,7 +370,7 @@ fun SettingsScreen(c: AppController) {
 
         // ---------------- performance
         Spacer(Modifier.height(20.dp))
-        SectionLabel("性能")
+        SectionLabel(stringResource(R.string.settings_performance))
         CardBox {
             // Local copies so the estimate below follows the thumb while it is still being
             // dragged; the controller (and the reload) only sees the value on release.
@@ -380,7 +392,7 @@ fun SettingsScreen(c: AppController) {
             else memChoices[memIdx.toInt().coerceIn(0, memChoices.size - 1)]
 
             SliderSetting(
-                title = "上下文长度",
+                title = Str.get(R.string.setting_context),
                 value = ctx,
                 range = 2048f..16384f,
                 steps = 13,
@@ -393,11 +405,11 @@ fun SettingsScreen(c: AppController) {
             )
             Divider(Modifier.padding(vertical = 6.dp))
             SliderSetting(
-                title = "推理线程",
+                title = Str.get(R.string.setting_threads),
                 value = thr,
                 range = 1f..c.cpuCores.toFloat(),
                 steps = (c.cpuCores - 2).coerceAtLeast(0),
-                format = { "${it.roundToInt()} / ${c.cpuCores} 核" },
+                format = { Str.get(R.string.threads_value, it.roundToInt(), c.cpuCores) },
                 onDraft = { thr = it },
                 onCommit = {
                     thr = it
@@ -406,12 +418,12 @@ fun SettingsScreen(c: AppController) {
             )
             Divider(Modifier.padding(vertical = 6.dp))
             SliderSetting(
-                title = "内存上限",
+                title = Str.get(R.string.setting_mem_limit),
                 value = memIdx,
                 range = 0f..memChoices.size.toFloat(),
                 steps = memChoices.size - 1,
                 format = { i ->
-                    if (i >= memChoices.size) "不限制"
+                    if (i >= memChoices.size) Str.get(R.string.mem_unlimited)
                     else "%.1f GB".format(
                         memChoices[i.toInt().coerceIn(0, memChoices.size - 1)] / 1024f
                     )
@@ -431,13 +443,13 @@ fun SettingsScreen(c: AppController) {
             val thrNow = thr.roundToInt()
             val previewMem = c.estimateMemMb(ctxNow)
             val overLimit = memLimitMb > 0 && previewMem > memLimitMb
-            val speed = if (overLimit) "超出上限" else c.estimateSpeed(ctxNow, thrNow)
+            val speed = if (overLimit) Str.get(R.string.speed_over_limit) else c.estimateSpeed(ctxNow, thrNow)
             Text(
                 if (previewMem <= 0) {
-                    "还没有模型，下载后在模型页加载一次"
+                    Str.get(R.string.speed_need_model)
                 } else {
-                    "内存约 %.1f GB · 预计 %s".format(previewMem / 1024f, speed) +
-                        if (!overLimit && c.speedText.isNotBlank()) "（实测 ${c.speedText}）" else ""
+                    Str.get(R.string.speed_estimate).format(previewMem / 1024f, speed) +
+                        if (!overLimit && c.speedText.isNotBlank()) Str.get(R.string.measured_speed, c.speedText) else ""
                 },
                 style = MaterialTheme.typography.labelMedium,
                 color = if (overLimit) MaterialTheme.colorScheme.error
@@ -447,10 +459,10 @@ fun SettingsScreen(c: AppController) {
 
         // ---------------- sampling
         Spacer(Modifier.height(20.dp))
-        SectionLabel("生成参数")
+        SectionLabel(Str.get(R.string.settings_generation))
         CardBox {
             SliderSetting(
-                title = "温度",
+                title = Str.get(R.string.setting_temperature),
                 value = c.temperature,
                 range = 0f..1.5f,
                 format = { String.format("%.2f", it) },
@@ -472,14 +484,14 @@ fun SettingsScreen(c: AppController) {
                 onCommit = { c.updateTopK(it.roundToInt()) }
             )
             SliderSetting(
-                title = "重复惩罚",
+                title = Str.get(R.string.setting_repeat_penalty),
                 value = c.repeatPenalty,
                 range = 1f..1.5f,
                 format = { String.format("%.2f", it) },
                 onCommit = { c.updateRepeatPenalty(it) }
             )
             SliderSetting(
-                title = "单次最大输出",
+                title = Str.get(R.string.setting_max_tokens),
                 value = c.maxTokens.toFloat(),
                 range = 256f..4096f,
                 steps = 14,
@@ -490,14 +502,14 @@ fun SettingsScreen(c: AppController) {
 
         // ---------------- system prompt
         Spacer(Modifier.height(20.dp))
-        SectionLabel("系统提示词")
+        SectionLabel(Str.get(R.string.settings_system_prompt))
         CardBox {
             TextField(
                 value = prompt,
                 onValueChange = { prompt = it },
                 placeholder = {
                     Text(
-                        "设定模型的角色和回答风格",
+                        Str.get(R.string.prompt_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -517,12 +529,12 @@ fun SettingsScreen(c: AppController) {
             )
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrimaryButton("保存", Modifier.weight(1f)) {
+                PrimaryButton(Str.get(R.string.action_save), Modifier.weight(1f)) {
                     c.updateSystemPrompt(prompt)
-                    c.toast("已保存，下一轮对话生效")
+                    c.toast(Str.get(R.string.prompt_saved))
                 }
-                GhostButton("恢复默认") {
-                    prompt = Prefs.DEFAULT_SYSTEM_PROMPT
+                GhostButton(Str.get(R.string.action_restore_defaults)) {
+                    prompt = Str.get(R.string.default_system_prompt)
                     c.updateSystemPrompt(prompt)
                 }
             }
@@ -530,7 +542,7 @@ fun SettingsScreen(c: AppController) {
 
         // ---------------- storage
         Spacer(Modifier.height(20.dp))
-        SectionLabel("联网搜索")
+        SectionLabel(Str.get(R.string.settings_web_search))
         CardBox {
             Segmented(
                 options = listOf(0 to "Bing", 1 to "SearXNG"),
@@ -539,8 +551,8 @@ fun SettingsScreen(c: AppController) {
             Spacer(Modifier.height(8.dp))
             Text(
                 if (c.searchEngine == 0)
-                    "Bing 搜索结果页，无需密钥，国内网络可直接访问。解析失败时自动重试一次。"
-                else "填自己的 SearXNG 地址，并在它的 settings.yml 里打开 json 格式。",
+                    Str.get(R.string.engine_bing_desc)
+                else Str.get(R.string.engine_searxng_desc),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -565,78 +577,78 @@ fun SettingsScreen(c: AppController) {
             }
             Spacer(Modifier.height(12.dp))
             SettingRow(
-                "深度检索",
-                if (c.deepSearch) "先改写关键词、核对资料、再抓正文" else "只搜一次，直接用摘要"
+                Str.get(R.string.setting_deep_search),
+                if (c.deepSearch) Str.get(R.string.setting_deep_search_on) else Str.get(R.string.setting_deep_search_off)
             ) {
                 Toggle(c.deepSearch) { c.updateDeepSearch(it) }
             }
             if (c.deepSearch) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "多花 3–8 秒（3B 模型）：模型先把问题压成关键词，再判断资料够不够，" +
-                        "不够就换词补搜一轮，最后读前两条网页正文。用 7B 会明显更慢。",
+                    Str.get(R.string.setting_deep_search_desc_1) +
+                        Str.get(R.string.setting_deep_search_desc_2),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Spacer(Modifier.height(10.dp))
             SliderSetting(
-                title = "参考条数",
+                title = Str.get(R.string.setting_search_count),
                 value = c.prefs.searchCount.toFloat(),
                 range = 1f..8f,
                 steps = 6,
-                format = { "${it.toInt()} 条" }
+                format = { Str.get(R.string.count_items, it.toInt()) }
             ) { c.updateSearchCount(it.toInt()) }
             Spacer(Modifier.height(14.dp))
             SliderSetting(
-                title = "最多搜索轮数",
+                title = Str.get(R.string.setting_search_rounds),
                 value = c.prefs.searchRounds.toFloat(),
                 range = 1f..4f,
                 steps = 2,
-                format = { "${it.toInt()} 轮" }
+                format = { Str.get(R.string.count_rounds, it.toInt()) }
             ) { c.updateSearchRounds(it.toInt()) }
             Spacer(Modifier.height(4.dp))
             Text(
-                "搜满这么多轮仍然没有可用资料，就停止联网、直接让本地模型凭自己的知识回答。" +
-                    "轮数越多越慢，1.5B 建议 2 轮。",
+                Str.get(R.string.setting_rounds_desc_1) +
+                    Str.get(R.string.setting_rounds_desc_2),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(14.dp))
-            Text("正文提取", style = MaterialTheme.typography.bodyMedium)
+            Text(Str.get(R.string.setting_page_reader), style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
             Segmented(
-                options = listOf(0 to "本地解析", 1 to "Jina Reader"),
+                options = listOf(0 to Str.get(R.string.reader_local), 1 to "Jina Reader"),
                 selected = c.pageReader
             ) { c.updatePageReader(it) }
             Spacer(Modifier.height(8.dp))
             Text(
                 if (c.pageReader == 0)
-                    "本地剥掉导航、脚本、页脚，只保留正文段落。不额外联网，普通资讯页够用。"
-                else "经 r.jina.ai 渲染后取正文，能读 JS 站点；多一次网络往返，偶尔偏慢。",
+                    Str.get(R.string.reader_local_desc)
+                else Str.get(R.string.reader_jina_desc),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                "对话页底部「联网」按钮控制是否搜索；接口调用时传 web_search: true 也会搜索。",
+                Str.get(R.string.search_toggle_hint),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        SectionLabel("存储")
+        SectionLabel(Str.get(R.string.settings_storage))
         CardBox {
-            KeyValue("模型占用", humanSize(c.installed.sumOf { it.sizeBytes }))
-            KeyValue("模型数量", "${c.installed.size} 个")
-            KeyValue("对话记录", "${c.history.size} 条")
+            KeyValue(Str.get(R.string.storage_models), humanSize(c.installed.sumOf { it.sizeBytes }))
+            KeyValue(Str.get(R.string.storage_model_count), Str.get(R.string.count_models, c.installed.size))
+            KeyValue(Str.get(R.string.chat_history), Str.get(R.string.count_conversations, c.history.size))
             Spacer(Modifier.height(10.dp))
-            GhostButton("清空全部对话记录", Modifier.fillMaxWidth()) { showClear = true }
+            GhostButton(Str.get(R.string.action_clear_history), Modifier.fillMaxWidth()) { showClear = true }
         }
 
         // ---------------- more
         Spacer(Modifier.height(20.dp))
-        SectionLabel("更多")
+        SectionLabel(Str.get(R.string.settings_more))
         CardBox {
             Row(
                 Modifier
@@ -647,9 +659,9 @@ fun SettingsScreen(c: AppController) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("关于 Mikan", style = MaterialTheme.typography.bodyLarge)
+                    Text(Str.get(R.string.about_mikan), style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        "版本 ${BuildConfig.VERSION_NAME} · 开源协议与致谢",
+                        Str.get(R.string.about_row_version, BuildConfig.VERSION_NAME),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -675,11 +687,11 @@ fun SettingsScreen(c: AppController) {
     if (showClear) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showClear = false },
-            title = { Text("清空全部对话？") },
-            text = { Text("所有历史对话会从本地删除，无法恢复。") },
+            title = { Text(Str.get(R.string.clear_history_title)) },
+            text = { Text(Str.get(R.string.clear_history_text)) },
             confirmButton = {
                 Text(
-                    "清空",
+                    Str.get(R.string.action_clear),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier
@@ -693,7 +705,7 @@ fun SettingsScreen(c: AppController) {
             },
             dismissButton = {
                 Text(
-                    "取消",
+                    Str.get(R.string.action_cancel),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
@@ -708,7 +720,6 @@ fun SettingsScreen(c: AppController) {
 /** Wireless-debugging pairing + connect, the same activation Shizuku offers, done by the app itself. */
 @Composable
 private fun AdbDialog(c: AppController, onClose: () -> Unit) {
-    val zh = LocalConfiguration.current.locales[0]?.language == "zh"
     val connected = com.emrys.mikan.core.adb.AdbShell.connected()
     var manual by remember { mutableStateOf(false) }
     var manualAddr by remember { mutableStateOf(c.adbAddress.ifBlank { "127.0.0.1:" }) }
@@ -716,53 +727,52 @@ private fun AdbDialog(c: AppController, onClose: () -> Unit) {
     var manualCode by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text(if (zh) "无线调试" else "Wireless debugging") },
+        title = { Text(stringResource(R.string.adb_wireless)) },
         text = {
             Column {
                 Text(
                     when {
-                        connected -> (if (zh) "已连接 " else "Connected ") + com.emrys.mikan.core.adb.AdbShell.address()
+                        connected -> Str.get(R.string.adb_connected_prefix) + com.emrys.mikan.core.adb.AdbShell.address()
                         c.adbMessage.isNotBlank() -> c.adbMessage
-                        else -> if (zh) "未连接" else "Not connected"
+                        else -> stringResource(R.string.adb_not_connected)
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                 )
                 Spacer(Modifier.height(10.dp))
-                GhostButton(if (zh) "一键配对" else "Pair", Modifier.fillMaxWidth()) { c.startAdbPairing() }
+                GhostButton(stringResource(R.string.adb_pair_action), Modifier.fillMaxWidth()) { c.startAdbPairing() }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    if (zh) "点完去通知栏：找到端口后直接在通知里输入 6 位配对码。配对码在系统「无线调试 → 使用配对码配对设备」的弹窗里。"
-                    else "Then use the notification: type the 6-digit code straight into the shade.",
+                    stringResource(R.string.adb_pair_hint),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (c.adbPairing) {
                     Spacer(Modifier.height(6.dp))
-                    TextButton(onClick = { c.cancelAdbPairing() }) { Text(if (zh) "取消配对" else "Cancel") }
+                    TextButton(onClick = { c.cancelAdbPairing() }) { Text(stringResource(R.string.adb_cancel_pairing)) }
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GhostButton(if (zh) "连接" else "Connect", Modifier.weight(1f), enabled = !c.adbBusy) {
+                    GhostButton(stringResource(R.string.action_connect), Modifier.weight(1f), enabled = !c.adbBusy) {
                         c.adbConnectNow()
                     }
-                    GhostButton(if (zh) "开发者选项" else "Developer options", Modifier.weight(1f)) {
+                    GhostButton(stringResource(R.string.adb_dev_options), Modifier.weight(1f)) {
                         c.openWirelessDebugSettings()
                     }
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    if (zh) "端口由系统广播自动找，换 Wi-Fi、重启都不用重填。" else "Port is discovered automatically.",
+                    stringResource(R.string.adb_port_auto),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (connected || c.adbAddress.isNotBlank()) {
                     Spacer(Modifier.height(6.dp))
-                    TextButton(onClick = { c.adbForget() }) { Text(if (zh) "断开" else "Disconnect") }
+                    TextButton(onClick = { c.adbForget() }) { Text(stringResource(R.string.action_disconnect)) }
                 }
                 Spacer(Modifier.height(8.dp))
                 TextButton(onClick = { manual = !manual }) {
-                    Text(if (zh) (if (manual) "收起手动设置" else "手动设置地址") else "Manual address")
+                    Text(if (manual) stringResource(R.string.adb_hide_manual) else stringResource(R.string.adb_show_manual))
                 }
                 if (manual) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -771,19 +781,19 @@ private fun AdbDialog(c: AppController, onClose: () -> Unit) {
                             onValueChange = { v -> manualPort = v.filter { it.isDigit() }.take(5) },
                             modifier = Modifier.weight(1f),
                             singleLine = true,
-                            label = { Text(if (zh) "配对端口" else "Pair port") }
+                            label = { Text(stringResource(R.string.adb_pair_port)) }
                         )
                         TextField(
                             value = manualCode,
                             onValueChange = { v -> manualCode = v.filter { it.isDigit() }.take(6) },
                             modifier = Modifier.weight(1f),
                             singleLine = true,
-                            label = { Text(if (zh) "配对码" else "Code") }
+                            label = { Text(stringResource(R.string.adb_pair_code)) }
                         )
                     }
                     Spacer(Modifier.height(6.dp))
                     GhostButton(
-                        if (zh) "用端口配对" else "Pair with port",
+                        stringResource(R.string.adb_pair_with_port),
                         Modifier.fillMaxWidth(),
                         enabled = !c.adbBusy && manualPort.isNotBlank() && manualCode.length == 6
                     ) { c.adbPairManual(manualPort, manualCode) }
@@ -793,18 +803,18 @@ private fun AdbDialog(c: AppController, onClose: () -> Unit) {
                         onValueChange = { manualAddr = it },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        label = { Text(if (zh) "IP:端口" else "IP:port") },
+                        label = { Text(stringResource(R.string.adb_ip_port)) },
                         placeholder = { Text("127.0.0.1:40181") }
                     )
                     Spacer(Modifier.height(6.dp))
-                    GhostButton(if (zh) "用这个地址连接" else "Connect with this", Modifier.fillMaxWidth(), enabled = !c.adbBusy) {
+                    GhostButton(stringResource(R.string.adb_connect_custom), Modifier.fillMaxWidth(), enabled = !c.adbBusy) {
                         c.adbConnect(manualAddr)
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onClose) { Text(if (zh) "完成" else "Done") }
+            TextButton(onClick = onClose) { Text(stringResource(R.string.state_done)) }
         }
     )
 }
@@ -819,7 +829,6 @@ private fun WhitelistDialog(c: AppController, onClose: () -> Unit) {
     var filter by remember { mutableStateOf(0) } // 0 all · 1 managed · 2 exempt
     var sortOpen by remember { mutableStateOf(false) }
     var mem by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
-    val zh = LocalConfiguration.current.locales[0].language.startsWith("zh")
     var memTried by remember { mutableStateOf(false) }
     var diag by remember { mutableStateOf("") }
     var retry by remember { mutableStateOf(0) }
@@ -850,14 +859,14 @@ private fun WhitelistDialog(c: AppController, onClose: () -> Unit) {
         onDismissRequest = onClose,
         title = {
             val counts = c.extremeCounts()
-            Text("会停 ${counts.first} / 共 ${apps.size}")
+            Text(Str.get(R.string.apps_stop_count, counts.first, apps.size))
         },
         text = {
             Column {
                 TextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = { Text("搜应用名") },
+                    placeholder = { Text(stringResource(R.string.apps_search_hint)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     colors = TextFieldDefaults.colors(
@@ -867,7 +876,7 @@ private fun WhitelistDialog(c: AppController, onClose: () -> Unit) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    listOf("全部", "会停", "不停").forEachIndexed { i, label ->
+                    listOf(stringResource(R.string.apps_filter_all), stringResource(R.string.apps_filter_stop), stringResource(R.string.apps_filter_keep)).forEachIndexed { i, label ->
                         Text(
                             label,
                             style = MaterialTheme.typography.labelMedium,
@@ -881,7 +890,7 @@ private fun WhitelistDialog(c: AppController, onClose: () -> Unit) {
                     }
                     Spacer(Modifier.weight(1f))
                     Text(
-                        "恢复默认",
+                        stringResource(R.string.action_restore_defaults),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
@@ -894,8 +903,8 @@ private fun WhitelistDialog(c: AppController, onClose: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    SmallAction("全选") { c.setAllExtreme(true) }
-                    SmallAction("全不选") { c.setAllExtreme(false) }
+                    SmallAction(stringResource(R.string.apps_select_all)) { c.setAllExtreme(true) }
+                    SmallAction(stringResource(R.string.apps_select_none)) { c.setAllExtreme(false) }
                     Spacer(Modifier.weight(1f))
                     Box {
                         Row(
@@ -908,7 +917,7 @@ private fun WhitelistDialog(c: AppController, onClose: () -> Unit) {
                             SortGlyph(sortGlyph(c.extremeSort))
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                sortTitle(c.extremeSort, zh),
+                                sortTitle(c.extremeSort),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -917,19 +926,19 @@ private fun WhitelistDialog(c: AppController, onClose: () -> Unit) {
                         DropdownMenu(expanded = sortOpen, onDismissRequest = { sortOpen = false }) {
                             Column(Modifier.width(232.dp).padding(horizontal = 10.dp, vertical = 2.dp)) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    SortCell(Modifier.weight(1f), "A", sortTitle(0, zh), c.extremeSort == 0) {
+                                    SortCell(Modifier.weight(1f), "A", sortTitle(0), c.extremeSort == 0) {
                                         c.pickExtremeSort(0)
                                     }
-                                    SortCell(Modifier.weight(1f), "Z", sortTitle(1, zh), c.extremeSort == 1) {
+                                    SortCell(Modifier.weight(1f), "Z", sortTitle(1), c.extremeSort == 1) {
                                         c.pickExtremeSort(1)
                                     }
                                 }
                                 Spacer(Modifier.height(8.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    SortCell(Modifier.weight(1f), "↓", sortTitle(2, zh), c.extremeSort == 2) {
+                                    SortCell(Modifier.weight(1f), "↓", sortTitle(2), c.extremeSort == 2) {
                                         c.pickExtremeSort(2)
                                     }
-                                    SortCell(Modifier.weight(1f), "↑", sortTitle(3, zh), c.extremeSort == 3) {
+                                    SortCell(Modifier.weight(1f), "↑", sortTitle(3), c.extremeSort == 3) {
                                         c.pickExtremeSort(3)
                                     }
                                 }
@@ -945,7 +954,7 @@ private fun WhitelistDialog(c: AppController, onClose: () -> Unit) {
                                     TickIcon(MaterialTheme.colorScheme.primary, Modifier.size(18.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text(
-                                        (if (zh) "完成" else "Done") + " · " + sortTitle(c.extremeSort, zh),
+                                        (stringResource(R.string.state_done)) + " · " + sortTitle(c.extremeSort),
                                         style = MaterialTheme.typography.labelLarge,
                                         color = MaterialTheme.colorScheme.primary
                                     )
@@ -966,7 +975,7 @@ private fun WhitelistDialog(c: AppController, onClose: () -> Unit) {
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            if (zh) "正在读取内存占用" else "Reading memory usage",
+                            stringResource(R.string.apps_reading_mem),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -976,12 +985,12 @@ private fun WhitelistDialog(c: AppController, onClose: () -> Unit) {
                     Column(Modifier.padding(top = 2.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                if (zh) "读不到内存占用" else "Memory unavailable",
+                                stringResource(R.string.apps_mem_unavailable),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.error
                             )
                             Spacer(Modifier.width(8.dp))
-                            SmallAction(if (zh) "重试" else "Retry") { retry++ }
+                            SmallAction(stringResource(R.string.action_retry)) { retry++ }
                         }
                         Text(
                             diag.ifBlank { "-" },
@@ -1043,9 +1052,9 @@ private fun WhitelistDialog(c: AppController, onClose: () -> Unit) {
                                 val kb = mem[e.pkg] ?: 0L
                                 Text(
                                     when {
-                                        e.locked -> if (zh) "本应用，不能停" else "This app, locked"
+                                        e.locked -> stringResource(R.string.apps_this_locked)
                                         kb > 0 -> e.pkg + " · " + humanSize(kb * 1024L)
-                                        mem.isNotEmpty() -> e.pkg + " · " + (if (zh) "未运行" else "not running")
+                                        mem.isNotEmpty() -> e.pkg + " · " + (stringResource(R.string.apps_not_running))
                                         else -> e.pkg
                                     },
                                     style = MaterialTheme.typography.labelSmall,
@@ -1058,7 +1067,7 @@ private fun WhitelistDialog(c: AppController, onClose: () -> Unit) {
                     }
                     if (shown.isEmpty()) {
                         item {
-                            Text("没有匹配的应用", style = MaterialTheme.typography.labelMedium)
+                            Text(stringResource(R.string.apps_no_match), style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
@@ -1066,7 +1075,7 @@ private fun WhitelistDialog(c: AppController, onClose: () -> Unit) {
         },
         confirmButton = {
             Text(
-                "完成",
+                stringResource(R.string.state_done),
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
@@ -1105,11 +1114,11 @@ private fun CaretIcon(color: Color, modifier: Modifier) {
     }
 }
 
-private fun sortTitle(mode: Int, zh: Boolean): String = when (mode) {
-    1 -> if (zh) "名称 Z→A" else "Name Z→A"
-    2 -> if (zh) "内存 ↓" else "Memory ↓"
-    3 -> if (zh) "内存 ↑" else "Memory ↑"
-    else -> if (zh) "名称 A→Z" else "Name A→Z"
+private fun sortTitle(mode: Int): String = when (mode) {
+    1 -> Str.get(R.string.sort_name_desc)
+    2 -> Str.get(R.string.sort_mem_desc)
+    3 -> Str.get(R.string.sort_mem_asc)
+    else -> Str.get(R.string.sort_name_asc)
 }
 
 private fun sortGlyph(mode: Int): String = when (mode) {
@@ -1296,9 +1305,9 @@ private fun AboutPage(c: AppController, onBack: () -> Unit) {
     ) {
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconAction(R.drawable.ic_back, "返回", onClick = onBack)
+            IconAction(R.drawable.ic_back, stringResource(R.string.action_back), onClick = onBack)
             Spacer(Modifier.width(4.dp))
-            Text("关于", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.about_title), style = MaterialTheme.typography.headlineSmall)
         }
 
         Spacer(Modifier.height(28.dp))
@@ -1318,7 +1327,7 @@ private fun AboutPage(c: AppController, onBack: () -> Unit) {
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            "版本 " + BuildConfig.VERSION_NAME,
+            stringResource(R.string.version_prefix) + BuildConfig.VERSION_NAME,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -1326,23 +1335,23 @@ private fun AboutPage(c: AppController, onBack: () -> Unit) {
 
         Spacer(Modifier.height(30.dp))
         CardBox(padding = 0) {
-            AboutRow("功能介绍", 1) { sub = it }
+            AboutRow(stringResource(R.string.about_features), 1) { sub = it }
             Divider(Modifier.padding(start = 16.dp))
-            AboutRow("隐私说明", 2) { sub = it }
+            AboutRow(stringResource(R.string.about_privacy), 2) { sub = it }
             Divider(Modifier.padding(start = 16.dp))
-            AboutRow("开源许可", 3) { sub = it }
+            AboutRow(stringResource(R.string.about_licenses), 3) { sub = it }
             Divider(Modifier.padding(start = 16.dp))
-            AboutRow("GitHub 项目主页", 4) { sub = it }
+            AboutRow(stringResource(R.string.about_github), 4) { sub = it }
         }
 
         Spacer(Modifier.height(14.dp))
         CardBox(padding = 0) {
-            AboutRow("复制上次崩溃日志", 0, arrow = false) { c.copyCrashLog() }
+            AboutRow(stringResource(R.string.about_copy_crash), 0, arrow = false) { c.copyCrashLog() }
         }
 
         Spacer(Modifier.height(20.dp))
         Text(
-            "全部推理在设备本地完成，不联网、不上传任何对话内容。",
+            stringResource(R.string.about_tagline),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -1388,11 +1397,11 @@ private fun AboutRow(
 
 private const val GITHUB_URL = "https://github.com/Emrys-pp/Mikan-LLM"
 
-private val ABOUT_TITLES = mapOf(
-    1 to "功能介绍",
-    2 to "隐私说明",
-    3 to "开源许可",
-    4 to "GitHub 项目主页"
+private fun aboutTitles(): Map<Int, String> = mapOf(
+    1 to Str.get(R.string.about_features),
+    2 to Str.get(R.string.about_privacy),
+    3 to Str.get(R.string.about_licenses),
+    4 to Str.get(R.string.about_github)
 )
 
 @Composable
@@ -1405,44 +1414,44 @@ private fun AboutDetail(sub: Int, onBack: () -> Unit) {
     ) {
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconAction(R.drawable.ic_back, "返回", onClick = onBack)
+            IconAction(R.drawable.ic_back, stringResource(R.string.action_back), onClick = onBack)
             Spacer(Modifier.width(4.dp))
-            Text(ABOUT_TITLES[sub] ?: "", style = MaterialTheme.typography.headlineSmall)
+            Text(aboutTitles()[sub] ?: "", style = MaterialTheme.typography.headlineSmall)
         }
         Spacer(Modifier.height(16.dp))
         CardBox {
             when (sub) {
                 1 -> AboutText(
-                    "Mikan 把 llama.cpp 直接编进 APK，模型完全跑在这台设备上。\n\n" +
-                        "· 对话：流式输出、Markdown、代码块复制、思考过程折叠、多会话历史。\n" +
-                        "· 模型：一键下载推荐模型、本地 GGUF 导入、直链下载、HuggingFace 搜索。\n" +
-                        "· 接口：局域网内提供 OpenAI 兼容 API（/v1/chat/completions、/v1/models 等）。\n" +
-                        "· 网页版：同一 Wi-Fi 下用浏览器就能聊，不用装客户端。\n" +
-                        "· 极限模式：生成前停掉其他应用，把内存让给模型（需要无线调试授权）。"
+                    Str.get(R.string.about_feature_intro) +
+                        Str.get(R.string.about_feature_chat) +
+                        Str.get(R.string.about_feature_models) +
+                        Str.get(R.string.about_feature_api) +
+                        Str.get(R.string.about_feature_web) +
+                        stringResource(R.string.about_feature_extreme)
                 )
                 2 -> AboutText(
-                    "没有云端账号，也没有上传通道。\n\n" +
-                        "· 对话、模型文件、设置全部保存在本机，卸载即删除。\n" +
-                        "· 只有在下载模型、联网搜索时才会走网络。\n" +
-                        "· 局域网接口默认无口令，同网设备都能调用；需要时在「接口」页设一个口令。\n" +
-                        "· 不需要通讯录、位置、相册等权限；无线调试授权仅用于极限模式的停应用。"
+                    Str.get(R.string.about_privacy_intro) +
+                        Str.get(R.string.about_privacy_local) +
+                        Str.get(R.string.about_privacy_net) +
+                        Str.get(R.string.about_privacy_token) +
+                        stringResource(R.string.about_privacy_perms)
                 )
                 3 -> AboutText(
                     "llama.cpp / ggml — MIT\n" +
                         "AndroidX、Jetpack Compose、Material 3 — Apache-2.0\n" +
-                        "ZXing（二维码）— Apache-2.0\n" +
+                        Str.get(R.string.about_license_zxing) + "\n" +
                         "BouncyCastle — MIT\n" +
-                        "Shizuku 的 ADB 配对实现 — Apache-2.0\n\n" +
-                        "本应用以 MIT 协议开源，欢迎 fork 后自行分发。"
+                        Str.get(R.string.about_license_adb) + "\n\n" +
+                        stringResource(R.string.about_license_mit)
                 )
                 else -> {
                     val ctx = LocalContext.current
                     Column {
                         AboutText(
                             "github.com/Emrys-pp/Mikan-LLM\n\n" +
-                                "· 源码：Kotlin + Jetpack Compose，MIT 协议\n" +
-                                "· Releases：下载最新版本的 APK\n" +
-                                "· Issue：报问题、提建议，都在这里"
+                                Str.get(R.string.about_github_source) + "\n" +
+                                Str.get(R.string.about_github_releases) + "\n" +
+                                stringResource(R.string.about_github_issue)
                         )
                         Spacer(Modifier.height(6.dp))
                         Row {
@@ -1453,24 +1462,32 @@ private fun AboutDetail(sub: Int, onBack: () -> Unit) {
                                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                     )
                                 }.onFailure {
-                                    Toast.makeText(ctx, "没有可用的浏览器", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(ctx, Str.get(R.string.err_no_browser), Toast.LENGTH_SHORT).show()
                                 }
                             }) {
-                                Text("在浏览器打开")
+                                Text(stringResource(R.string.about_open_browser))
                             }
                             Spacer(Modifier.width(4.dp))
                             TextButton(onClick = {
                                 val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                 cm.setPrimaryClip(ClipData.newPlainText("mikan-github", GITHUB_URL))
-                                Toast.makeText(ctx, "链接已复制", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(ctx, Str.get(R.string.link_copied), Toast.LENGTH_SHORT).show()
                             }) {
-                                Text("复制链接")
+                                Text(stringResource(R.string.about_copy_link))
                             }
                         }
                     }
                 }
             }
         }
+        Spacer(Modifier.height(16.dp))
+        Text(
+            stringResource(R.string.by_emrys),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
         Spacer(Modifier.height(28.dp))
     }
 }
@@ -1483,4 +1500,38 @@ private fun AboutText(body: String) {
         color = MaterialTheme.colorScheme.onSurface,
         lineHeight = 22.sp
     )
+}
+
+/** Settings → appearance → language. Names are shown in their own language. */
+@Composable
+private fun LanguagePicker(c: AppController) {
+    var open by remember { mutableStateOf(false) }
+    val activity = LocalContext.current as? Activity
+    Box {
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                if (c.lang == Lang.SYSTEM) stringResource(R.string.lang_system)
+                else Lang.name(c.lang) ?: c.lang
+            )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            Lang.TAGS.forEach { tag ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            if (tag == Lang.SYSTEM) stringResource(R.string.lang_system)
+                            else Lang.name(tag) ?: tag
+                        )
+                    },
+                    onClick = {
+                        open = false
+                        if (tag != c.lang) {
+                            c.updateLang(tag)
+                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) activity?.recreate()
+                        }
+                    }
+                )
+            }
+        }
+    }
 }

@@ -1,0 +1,116 @@
+search_stage_query|正在搜索：%1$s|Searching: %1$s
+search_stage_round|第 %1$d 轮搜索：%2$s|Round %1$d search: %2$s
+search_kw_context|对话上文（只用来判断主题，不要照抄）：%1$s。|Earlier conversation (only to judge the topic, do not copy it): %1$s.
+search_kw_prev|上一次用的是「%1$s」，没有找到有用资料，这次换一种说法。|Last time you used “%1$s” and found nothing useful. Phrase it differently this time.
+search_judge_user|问题：%1$s\n\n搜索摘要：\n%2$s|Question: %1$s\n\nSearch snippets:\n%2$s
+search_not_enough|不够|not enough
+plan_phase_write_section|写第 %1$d/%2$d 段|Writing section %1$d/%2$d
+plan_phase_do_part|做第 %1$d/%2$d 部分|Doing part %1$d/%2$d
+plan_total_parts|共 %1$d %2$s：\n|%1$d %2$s in total:\n
+plan_tail_hint|前面已经写到这里（只用来衔接，不要重写）：\n|This is what has been written so far (for continuity only, do not rewrite it):\n
+plan_outline_creative|把用户要写的东西分成正好 %1$d 段，按顺序拼起来就是完整作品|Split what the user asked you to write into exactly %1$d sections. Joined in order, they make the complete piece
+plan_outline_task|把用户的任务拆成正好 %1$d 个部分，按顺序拼起来就是完整答案|Break the user's task into exactly %1$d parts. Joined in order, they make the complete answer
+plan_outline_rules_fmt|%1$s。每行写一个部分，说清这一部分具体要产出什么内容（不超过 20 个字），各部分不要重复。|%1$s. Write one part per line and say what that part should produce (no more than 20 characters). The parts must not overlap.
+plan_part_prompt|你在做第 %1$d 部分，共 %2$d 部分。只写这一部分的正文，约 %3$d 字。%4$s|You are writing part %1$d of %2$d. Write only the body text of this part, about %3$d characters. %4$s
+doc_truncated_note|只读入前 %1$dK 字，共 %2$dK 字|Only the first %1$dK characters were read, out of %2$dK
+api_generating_speed|生成中 · %1$d tokens · %2$.1f tok/s|Generating · %1$d tokens · %2$.1f tok/s
+api_generating|生成中 · %1$d tokens|Generating · %1$d tokens
+api_copy_field|复制 %1$s|Copy %1$s
+load_failed|加载失败：%1$s|Load failed: %1$s
+switched_to|已切换到 %1$s|Switched to %1$s
+model_deleted|已删除 %1$s|Deleted %1$s
+import_done|导入成功：%1$s|Imported %1$s
+import_failed|导入失败：%1$s|Import failed: %1$s
+download_done|下载完成：%1$s|Downloaded %1$s
+download_failed_fmt|下载失败：%1$s|Download failed: %1$s
+voice_source_system|系统识别 %1$.1fs|System recognition %1$.1fs
+voice_err_code|识别失败（%1$s）|Recognition failed (%1$s)
+voice_too_short|太短了（%1$.1fs）|Too short (%1$.1fs)
+voice_transcribing|正在转写 %1$.1fs 音频…|Transcribing %1$.1fs of audio…
+voice_offline_failed|离线识别失败：%1$s|Offline recognition failed: %1$s
+voice_timing|加载 %1$dms · 转写 %2$dms · 音频 %3$.1fs|Loaded in %1$dms · transcribed in %2$dms · audio %3$.1fs
+voice_no_match_note|没听清，再说一次（%1$s）|Didn't catch that, please say it again (%1$s)
+voice_model_ready|%1$s 已就绪|%1$s is ready
+doc_dropped|（原文还有 %1$d 字没有读入）\n|(%1$d more characters of the original were not read)\n
+plan_steps_sections|规划：全文分 %1$d 段|Plan: the whole piece in %1$d sections
+plan_steps_parts|规划：任务拆成 %1$d 部分|Plan: the task in %1$d parts
+plan_step_item|第 %1$d %2$s · %3$s|%1$d %2$s · %3$s
+plan_count_simple|共 %1$d %2$s|%1$d %2$s
+error_prefix|出错了：%1$s|Something went wrong: %1$s
+extreme_stopped_apps|已停止 %1$d 个应用|Stopped %1$d apps
+extreme_freed_mem|，可用内存 +%1$dMB|, %1$dMB of memory freed
+connect_failed|连接失败：%1$s|Connection failed: %1$s
+pair_failed_fmt|配对失败：%1$s|Pairing failed: %1$s
+pair_ok_connect_failed|配对成功，连接失败：%1$s|Paired, but the connection failed: %1$s
+seconds_suffix| · %1$d 秒| · %1$ds
+avg_speed|平均 %1$s tok/s|Avg %1$s tok/s
+tokens_so_far|已 %1$d tok|%1$d tokens so far
+sources_count|参考来源 %1$d|Sources %1$d
+time_minutes_ago|%1$d 分钟前|%1$d min ago
+time_hours_ago|%1$d 小时前|%1$d hr ago
+time_days_ago|%1$d 天前|%1$d d ago
+deep_think_steps|深度思考 · %1$d|Deep think · %1$d
+steps_count|%1$d 步|%1$d steps
+download_model_desc|下载 %1$s|Download %1$s
+dl_waiting_size|%1$s · 等待服务器返回大小|%1$s · waiting for the server to report the size
+hf_error|出错：%1$s\n可以换用镜像或稍后再试|Error: %1$s\nTry the mirror or retry later
+steps_value|%1$d 步|%1$d steps
+manage_apps_count|管理应用（%1$d）|Manage apps (%1$d)
+threads_value|%1$d / %2$d 核|%1$d of %2$d cores
+measured_speed|（实测 %1$s）|(measured %1$s)
+count_items|%1$d 条|%1$d items
+count_rounds|%1$d 轮|%1$d rounds
+count_models|%1$d 个|%1$d
+count_conversations|%1$d 条|%1$d
+about_row_version|版本 %1$s · 开源协议与致谢|Version %1$s · Licenses and credits
+apps_stop_count|会停 %1$d / 共 %2$d|%1$d will be stopped · %2$d in total
+doc_words_header|【文件中的英文单词（按出现次数排序）】\n|[English words in the file, sorted by frequency]\n
+doc_file_header|【文件%1$s：%2$s】\n|[File%1$s: %2$s]\n
+web_material_header|\n\n【搜索资料】\n|\n\n[Searched material]\n
+empty_output_1|模型没有输出任何内容，通常是内存不够或上下文太大。\n|The model produced no content, usually because memory is tight or the context is too large.\n
+search_none_note|\n\n【联网检索结果】本次搜索没有取到可用资料。请直接依据你自己的知识回答，|\n\n[Web search] No usable material was found this time. Answer directly from your own knowledge.
+followup_rule_prefix|\n\n用户正在要求展开上一条回答：请讲得更细，补充原理、步骤或例子，|\n\nThe user is asking you to expand on the previous answer: go into more detail, add the reasoning, steps or examples,
+doc_prompt_1|\n\n用户上传了文件，内容以 \"\"\" 包起来放在问题前面。|\n\nThe user attached a file. Its content is wrapped in \"\"\" and placed before the question.
+style_brief_prompt|\n\n回答尽量简短，一两句话讲清楚即可。|\n\nKeep the answer as brief as possible: one or two sentences will do.
+style_detailed_prompt|\n\n请详细展开：先给结论，再分点说明原因、步骤和注意点，必要时举例。|\n\nExpand in detail: give the conclusion first, then list the reasons, steps and cautions, with examples where needed.
+apiweb_search_material_title|【联网检索资料】\n|[Web search material]\n
+apiweb_material_note|【联网检索资料】以下内容刚刚从网页搜索得到，可能不完整或有误。\n|[Web search material] The following came from the web just now; it may be incomplete or inaccurate.\n
+apiweb_answer_rule|\n回答要求：优先依据以上资料；用到的信息在句末标注来源编号，如 [1]。资料无法回答时直接说明不知道。|\nAnswer rule: rely on the material above first; cite the source number such as [1] at the end of a sentence. If the material does not answer, say so directly.
+apiweb_docs_title|Mikan · 局域网接口|Mikan · LAN API
+apiweb_sub|OpenAI 兼容接口正在本地运行|OpenAI-compatible API running locally
+apiweb_label_model|模型|Model
+apiweb_label_context|上下文|Context
+apiweb_endpoints_title|支持的端点|Endpoints
+apiweb_ep_chat|对话（支持 stream）|Chat (stream supported)
+apiweb_ep_completion|文本补全|Text completion
+apiweb_ep_models|本地模型列表（含 loaded 标记）|Local model list (with the loaded flag)
+apiweb_ep_switch|切换模型 {"id":"..."}|Switch model {"id":"..."}
+apiweb_ep_health|健康检查|Health check
+apiweb_ep_web|网页版对话界面|Web chat interface
+apiweb_curl_title|curl 示例|curl example
+api_copy_all_lines|标题：Mikan\n地址：%1$s\nAPI 密钥：%2$s\n模型 ID：%3$s|Name: Mikan\nAddress: %1$s\nAPI key: %2$s\nModel ID: %3$s
+about_feature_intro|Mikan 把 llama.cpp 直接编进 APK，模型完全跑在这台设备上。\n\n|Mikan compiles llama.cpp straight into the APK, so the model runs entirely on this device.\n\n
+about_feature_chat|· 对话：流式输出、Markdown、代码块复制、思考过程折叠、多会话历史。\n|· Chat: streaming output, Markdown, code-block copying, collapsible thinking, multi-session history.\n
+about_feature_models|· 模型：一键下载推荐模型、本地 GGUF 导入、直链下载、HuggingFace 搜索。\n|· Models: one-tap download of recommended models, local GGUF import, direct-link download, HuggingFace search.\n
+about_feature_api|· 接口：局域网内提供 OpenAI 兼容 API（/v1/chat/completions、/v1/models 等）。\n\n|· API: an OpenAI-compatible API on the LAN (/v1/chat/completions, /v1/models, etc.).\n
+about_feature_web|· 网页版：同一 Wi-Fi 下用浏览器就能聊，不用装客户端。\n|· Web client: chat in a browser on the same Wi-Fi, no client app needed.\n
+about_privacy_intro|没有云端账号，也没有上传通道。\n\n|No cloud account, no upload channel.\n\n
+about_privacy_local|· 对话、模型文件、设置全部保存在本机，卸载即删除。\n|· Chats, model files and settings are all kept on this device; uninstalling deletes them.\n
+about_privacy_net|· 只有在下载模型、联网搜索时才会走网络。\n|· The network is used only for downloading models and web search.\n
+about_privacy_token|· 局域网接口默认无口令，同网设备都能调用；需要时在「接口」页设一个口令。\n|· The LAN API has no passphrase by default, so devices on the same network can call it. Set one on the API page if needed.\n
+about_license_zxing|ZXing（二维码）— Apache-2.0\n|ZXing (QR codes) — Apache-2.0\n
+about_license_adb|ADB 配对参考实现 — Apache-2.0\n\n|ADB pairing reference implementation — Apache-2.0\n\n
+about_github_source|· 源码：Kotlin + Jetpack Compose，MIT 协议\n|· Source: Kotlin + Jetpack Compose, MIT license\n
+about_github_releases|· Releases：下载最新版本的 APK\n|· Releases: download the latest APK\n
+lang_system|跟随系统|Follow system
+by_emrys|by Emrys|by Emrys
+date_pattern|M月d日 EEEE|EEE, MMM d
+action_expand|展开|Expand
+style_detailed|详细|Detailed
+stats_pending|统计中…|Measuring…
+default_marker|（默认）|(default)
+api_copy_label|复制 %1$s|Copy %1$s
+api_copy_web_done|网页地址已复制|Web address copied
+mem_empty|内存 --|Memory --
+adb_connected_prefix|已连接 |Connected 
+default_system_prompt|你是一个运行在本地设备上的助手。回答要完整、具体：先给结论，再展开必要说明；可以分点时用列表，不要只回一句话。|You are an assistant running locally on this device. Answer fully and concretely: give the conclusion first, then the explanation it needs, and use lists where they help. Never answer with a single sentence.

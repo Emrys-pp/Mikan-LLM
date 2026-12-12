@@ -1,0 +1,190 @@
+action_back	Atrás
+action_cancel	Cancelar
+action_close	Cerrar
+action_collapse	Ocultar
+action_expand	Expandir
+action_connect	Conectar
+action_disconnect	Desconectar
+action_copy	Copiar
+action_delete	Eliminar
+action_download	Descargar
+action_edit	Editar
+action_load	Cargar
+action_lock	Bloquear pantalla
+action_new_chat	Nueva conversación
+action_open_settings	Ajustes
+action_pick	Elegir
+action_regenerate	Regenerar
+action_remove	Quitar
+action_restore_defaults	Restablecer
+action_retry	Reintentar
+action_save	Guardar
+action_search	Buscar
+action_send	Enviar
+action_start_download	Iniciar descarga
+action_stop	Detener
+action_uninstall	Desinstalar
+action_later	Después
+action_add_url	Añadir modelo
+action_attach	Añadir archivo
+action_import	Importar archivo GGUF
+action_clear	Vaciar
+action_clear_history	Borrar todas las conversaciones
+action_web	Web
+tab_api	API
+tab_chat	Chat
+tab_models	Modelos
+tab_settings	Ajustes
+style_brief	Breve
+style_standard	Estándar
+style_detailed	Detallado
+theme_system	Sistema
+theme_light	Claro
+theme_dark	Oscuro
+state_done	Listo
+state_installed	Instalado
+state_running	En ejecución
+state_stopped	Detenido
+state_stopped_plan	Detenido
+tag_advanced	Avanzado
+tag_extreme	Extremo
+tag_large	Grande
+tag_light	Ligero
+tag_recommended	Recomendado
+count_conversations	%1$d
+count_items	%1$d elementos
+count_messages_short	 mensajes
+count_models	%1$d
+count_rounds	%1$d rondas
+about_mikan	Acerca de Mikan
+about_title	Acerca de
+about_features	Funciones
+about_licenses	Licencias de código abierto
+about_privacy	Privacidad
+about_row_version	Versión %1$s · Licencias y créditos
+about_copy_crash	Copiar último registro de fallo
+about_copy_link	Copiar enlace
+about_open_browser	Abrir en navegador
+about_github	Página del proyecto en GitHub
+by_emrys	by Emrys
+lang_system	Sistema
+model	Modelo
+model_not_loaded	Sin modelo cargado
+model_sheet_title	Aún no hay modelo. Elige uno
+chat_history	Conversaciones
+chat_history_long	Historial de conversaciones
+conversation	Conversación
+hint_input	Escribe un mensaje…
+storage_models	Archivos de modelo
+storage_model_count	Modelos
+models_add	Añadir modelo
+models_all_installed	Todos los modelos recomendados están instalados.
+models_empty	No hay modelos. Toca una fila de la lista recomendada para descargar, o importa un .gguf desde el administrador de archivos.
+models_from_url	Desde enlace
+models_gguf_only	Solo archivos .gguf individuales. Los modelos fragmentados (*-00001-of-00002) no se admiten y se filtran de los resultados.
+models_import_file	Importar archivo
+models_in_use	En uso
+models_installed	Modelos instalados
+models_recommended	Modelos recomendados
+models_search_hf	Buscar en HuggingFace
+api_title	API local
+api_start	Iniciar servicio
+api_stop	Detener servicio
+api_starting	Iniciando…
+api_field_address	Dirección
+api_field_key	Clave API
+api_field_model	ID de modelo
+api_field_title	Nombre
+api_ep_completion	Completado
+api_ep_docs	Documentación API
+api_ep_health	Estado
+api_ep_models	Lista de modelos
+api_ep_switch	Cambiar modelo
+api_ep_web	Chat web
+api_endpoints	Puntos de acceso disponibles
+api_port_label	Puerto
+api_passphrase_short	Contraseña
+api_copy_address	Copiar dirección
+api_copy_web	Copiar dirección web
+api_channel_name	API local
+api_address_copied	Dirección copiada
+api_key_copied	Clave API copiada
+api_model_copied	ID de modelo copiado
+api_title_copied	Nombre copiado
+api_four_copied	Las cuatro líneas copiadas
+api_copy_web_done	Dirección web copiada
+api_qr_desc	Código QR de la dirección API
+api_scan_web	Escanea para abrir el chat web
+api_need_model	Carga un modelo antes de iniciar el servicio
+api_not_ready	La app aún no está inicializada
+api_notif_title	API local en ejecución
+api_switch_unavailable	Cambio de modelo no disponible
+api_bearer_hint	Los clientes deben enviar Authorization: Bearer <contraseña>
+api_access_control	Control de acceso
+apps_filter_all	Todo
+apps_filter_keep	Mantener
+apps_filter_stop	Detener
+apps_not_running	No activo
+apps_mem_unavailable	Memoria no disponible
+apps_reading_mem	Leyendo uso de memoria
+apps_stop_count	%1$d a detener · %2$d en total
+avg_speed	Media %1$s tok/s
+connect_failed	Error de conexión: %1$s
+pair_failed_fmt	Error de emparejamiento: %1$s
+pair_ok_connect_failed	Emparejado, pero falló la conexión: %1$s
+search_reading	Leyendo contenido de páginas
+sources_count	Fuentes %1$d
+seconds_suffix	 · %1$ds
+steps_count	%1$d pasos
+steps_value	%1$d pasos
+threads_value	%1$d de %2$d núcleos
+tokens_so_far	%1$d tokens en total
+measured_speed	(medido %1$s)
+stats_pending	Midiendo…
+mem_empty	Memoria --
+mem_unlimited	Sin límite
+mirror_auto	Auto (según IP)
+mirror_auto_prefix	Auto ·
+mirror_checking	Comprobando…
+mirror_cn	Espejo China hf-mirror.com
+mirror_custom	Dirección personalizada
+mirror_official	Oficial huggingface.co
+mirror_recheck	Comprobar de nuevo
+switched_to	Cambiado a %1$s
+sample_hello	Hola
+extreme_failed	Modo extremo fallido
+extreme_stopped_apps	%1$d apps detenidas
+extreme_skipped	Sin canal shell (depuración inalámbrica no conectada), omitido
+dl_waiting_size	%1$s · esperando tamaño del servidor
+download_done	Descargado %1$s
+download_failed	Descarga fallida
+download_failed_fmt	Descarga fallida: %1$s
+import_done	Importado %1$s
+import_failed	Error de importación: %1$s
+load_failed	Error de carga: %1$s
+hf_error	Error: %1$s
+Prueba el espejo o reintenta más tarde
+hf_search_hint	Buscar repositorios de modelos
+hf_search_tip	Escribe una palabra clave, p. ej. qwen3 / gemma gguf
+hf_search_title	Búsqueda en línea
+importing	Importando…
+loading_ellipsis	Cargando…
+loading_prefix	Cargando
+load_model_first	Carga primero un modelo
+deep_think	Pensamiento profundo
+deep_think_steps	Pensamiento · %1$d
+web_material_header	
+
+[Material buscado]
+
+voice_mode_system	Sistema
+voice_mode_auto	Auto
+voice_mode_offline	Sin conexión
+voice_hold_to_talk	Mantén para hablar
+voice_release	Suelta para enviar
+voice_recognizing	Reconociendo…
+voice_transcribing	Transcribiendo audio %1$.1fs…
+voice_model_ready	%1$s listo
+voice_offline_models	Modelos de voz sin conexión
+voice_source_system	Reconocimiento del sistema %1$.1fs
+voice_too_short	Demasiado corto (%1$.1fs)

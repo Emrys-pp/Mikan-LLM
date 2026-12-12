@@ -1,5 +1,9 @@
 package com.emrys.mikan.data
 
+import com.emrys.mikan.Str
+
+import com.emrys.mikan.R
+
 import android.content.Context
 import java.io.File
 import java.io.FileOutputStream
@@ -68,7 +72,7 @@ class VoiceStore(private val context: Context) {
                         while (true) {
                             if (cancelled()) {
                                 conn.disconnect()
-                                return "已取消"
+                                return Str.get(R.string.cancelled)
                             }
                             val n = input.read(buf)
                             if (n <= 0) break
@@ -84,14 +88,14 @@ class VoiceStore(private val context: Context) {
                 }
                 conn.disconnect()
                 if (target.exists()) target.delete()
-                if (!part.renameTo(target)) return "无法重命名临时文件"
+                if (!part.renameTo(target)) return Str.get(R.string.voice_err_rename)
                 return null
             } catch (t: Throwable) {
-                if (attempt >= 3) return t.message ?: "下载失败"
+                if (attempt >= 3) return t.message ?: Str.get(R.string.download_failed)
                 have = if (part.exists()) part.length() else 0L
             }
         }
-        return "下载失败"
+        return Str.get(R.string.download_failed)
     }
 
     companion object {
@@ -101,7 +105,7 @@ class VoiceStore(private val context: Context) {
             VoiceModel(
                 id = "base",
                 name = "whisper-base",
-                note = "快，中文可用；中英混说标点较弱",
+                note = Str.get(R.string.voice_note_fast),
                 sizeLabel = "57 MB",
                 fileName = "ggml-base-q5_1.bin",
                 url = "$MIRROR/ggml-base-q5_1.bin"
@@ -109,7 +113,7 @@ class VoiceStore(private val context: Context) {
             VoiceModel(
                 id = "small",
                 name = "whisper-small",
-                note = "中文标点明显更准，慢一些",
+                note = Str.get(R.string.voice_note_punct),
                 sizeLabel = "181 MB",
                 fileName = "ggml-small-q5_1.bin",
                 url = "$MIRROR/ggml-small-q5_1.bin"

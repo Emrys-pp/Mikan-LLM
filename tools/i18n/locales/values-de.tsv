@@ -1,0 +1,190 @@
+action_back	Zurück
+action_cancel	Abbrechen
+action_close	Schließen
+action_collapse	Ausblenden
+action_expand	Erweitern
+action_connect	Verbinden
+action_disconnect	Trennen
+action_copy	Kopieren
+action_delete	Löschen
+action_download	Herunterladen
+action_edit	Bearbeiten
+action_load	Laden
+action_lock	Bildschirm sperren
+action_new_chat	Neuer Chat
+action_open_settings	Einstellungen öffnen
+action_pick	Auswählen
+action_regenerate	Neu generieren
+action_remove	Entfernen
+action_restore_defaults	Zurücksetzen
+action_retry	Erneut versuchen
+action_save	Speichern
+action_search	Suchen
+action_send	Senden
+action_start_download	Download starten
+action_stop	Stopp
+action_uninstall	Deinstallieren
+action_later	Später
+action_add_url	Eigenes Modell hinzufügen
+action_attach	Datei hinzufügen
+action_import	GGUF-Datei importieren
+action_clear	Leeren
+action_clear_history	Alle Chats löschen
+action_web	Web
+tab_api	API
+tab_chat	Chat
+tab_models	Modelle
+tab_settings	Einstellungen
+style_brief	Kurz
+style_standard	Standard
+style_detailed	Ausführlich
+theme_system	System
+theme_light	Hell
+theme_dark	Dunkel
+state_done	Fertig
+state_installed	Installiert
+state_running	Läuft
+state_stopped	Gestoppt
+state_stopped_plan	Gestoppt
+tag_advanced	Fortgeschritten
+tag_extreme	Extrem
+tag_large	Groß
+tag_light	Leicht
+tag_recommended	Empfohlen
+count_conversations	%1$d
+count_items	%1$d Einträge
+count_messages_short	 Nachrichten
+count_models	%1$d
+count_rounds	%1$d Runden
+about_mikan	Über Mikan
+about_title	Info
+about_features	Funktionen
+about_licenses	Open-Source-Lizenzen
+about_privacy	Datenschutz
+about_row_version	Version %1$s · Lizenzen und Danksagungen
+about_copy_crash	Letztes Absturzprotokoll kopieren
+about_copy_link	Link kopieren
+about_open_browser	Im Browser öffnen
+about_github	GitHub-Projektseite
+by_emrys	by Emrys
+lang_system	System
+model	Modell
+model_not_loaded	Kein Modell geladen
+model_sheet_title	Noch kein Modell geladen. Bitte eines auswählen
+chat_history	Chats
+chat_history_long	Chatverlauf
+conversation	Chat
+hint_input	Nachricht eingeben…
+storage_models	Modelldateien
+storage_model_count	Modelle
+models_add	Modell hinzufügen
+models_all_installed	Alle empfohlenen Modelle sind installiert.
+models_empty	Noch keine Modelle. Tippe eine Zeile in der Empfehlungsliste, um eines herunterzuladen, oder importiere eine beliebige .gguf über den Dateimanager.
+models_from_url	Über Link
+models_gguf_only	Nur einzelne .gguf-Dateien. Sharded-Modelle (*-00001-of-00002) werden nicht unterstützt und aus der Suche gefiltert.
+models_import_file	Datei importieren
+models_in_use	In Verwendung
+models_installed	Installierte Modelle
+models_recommended	Empfohlene Modelle
+models_search_hf	HuggingFace online suchen
+api_title	Lokale API
+api_start	Dienst starten
+api_stop	Dienst stoppen
+api_starting	Wird gestartet…
+api_field_address	Adresse
+api_field_key	API-Schlüssel
+api_field_model	Modell-ID
+api_field_title	Name
+api_ep_completion	Vervollständigung
+api_ep_docs	API-Doku
+api_ep_health	Status
+api_ep_models	Modellliste
+api_ep_switch	Modell wechseln
+api_ep_web	Web-Chat
+api_endpoints	Verfügbare Endpunkte
+api_port_label	Port
+api_passphrase_short	Passwort
+api_copy_address	Adresse kopieren
+api_copy_web	Web-Adresse kopieren
+api_channel_name	Lokale API
+api_address_copied	Adresse kopiert
+api_key_copied	API-Schlüssel kopiert
+api_model_copied	Modell-ID kopiert
+api_title_copied	Name kopiert
+api_four_copied	Alle vier Zeilen kopiert
+api_copy_web_done	Web-Adresse kopiert
+api_qr_desc	QR-Code der API-Adresse
+api_scan_web	Scannen, um den Web-Chat zu öffnen
+api_need_model	Vor dem Start des Dienstes ein Modell laden
+api_not_ready	Die App ist noch nicht initialisiert
+api_notif_title	Lokale Modell-API läuft
+api_switch_unavailable	Modellwechsel nicht verfügbar
+api_bearer_hint	Clients müssen Authorization: Bearer <Passwort> senden
+api_access_control	Zugriffskontrolle
+apps_filter_all	Alle
+apps_filter_keep	Behalten
+apps_filter_stop	Stoppen
+apps_not_running	Nicht aktiv
+apps_mem_unavailable	Speicher nicht abrufbar
+apps_reading_mem	Speicherauslastung wird gelesen
+apps_stop_count	%1$d werden gestoppt · %2$d gesamt
+avg_speed	Ø %1$s tok/s
+connect_failed	Verbindung fehlgeschlagen: %1$s
+pair_failed_fmt	Kopplung fehlgeschlagen: %1$s
+pair_ok_connect_failed	Gekoppelt, aber Verbindung fehlgeschlagen: %1$s
+search_reading	Seiteninhalt wird gelesen
+sources_count	Quellen %1$d
+seconds_suffix	 · %1$ds
+steps_count	%1$d Schritte
+steps_value	%1$d Schritte
+threads_value	%1$d von %2$d Kernen
+tokens_so_far	%1$d Token gesamt
+measured_speed	(gemessen %1$s)
+stats_pending	Wird gemessen…
+mem_empty	Speicher --
+mem_unlimited	Unbegrenzt
+mirror_auto	Automatisch (nach IP)
+mirror_auto_prefix	Auto ·
+mirror_checking	Wird geprüft…
+mirror_cn	China-Spiegel hf-mirror.com
+mirror_custom	Benutzerdefinierte Adresse
+mirror_official	Offiziell huggingface.co
+mirror_recheck	Erneut prüfen
+switched_to	Zu %1$s gewechselt
+sample_hello	Hallo
+extreme_failed	Extrem-Modus fehlgeschlagen
+extreme_stopped_apps	%1$d Apps gestoppt
+extreme_skipped	Kein Shell-Kanal (Drahtlosdebugging nicht verbunden), übersprungen
+dl_waiting_size	%1$s · Größe wird vom Server gemeldet
+download_done	Heruntergeladen %1$s
+download_failed	Download fehlgeschlagen
+download_failed_fmt	Download fehlgeschlagen: %1$s
+import_done	Importiert %1$s
+import_failed	Import fehlgeschlagen: %1$s
+load_failed	Laden fehlgeschlagen: %1$s
+hf_error	Fehler: %1$s
+Spiegel wechseln oder später erneut versuchen
+hf_search_hint	Modell-Repos durchsuchen
+hf_search_tip	Suchbegriff eingeben, z. B. qwen3 / gemma gguf
+hf_search_title	Online-Suche
+importing	Wird importiert…
+loading_ellipsis	Wird geladen…
+loading_prefix	Laden
+load_model_first	Zuerst ein Modell laden
+deep_think	Tiefe Denke
+deep_think_steps	Tiefe Denke · %1$d
+web_material_header	
+
+[Gefundene Materialien]
+
+voice_mode_system	System
+voice_mode_auto	Automatisch
+voice_mode_offline	Offline
+voice_hold_to_talk	Halten zum Sprechen
+voice_release	Loslassen zum Senden
+voice_recognizing	Wird erkannt…
+voice_transcribing	%1$.1fs Audio werden transkribiert…
+voice_model_ready	%1$s bereit
+voice_offline_models	Offline-Sprachmodelle
+voice_source_system	Systemerkennung %1$.1fs
+voice_too_short	Zu kurz (%1$.1fs)

@@ -1,6 +1,8 @@
 package com.emrys.mikan.server
 
 import android.content.Context
+import com.emrys.mikan.R
+import com.emrys.mikan.Str
 import com.emrys.mikan.core.ChatMessage
 import com.emrys.mikan.core.DeepThink
 import com.emrys.mikan.core.DeepSearch
@@ -57,7 +59,7 @@ class ApiServer(
     private val prefs: Prefs,
     private val appContext: Context,
     /** Loads a model by absolute path on the app side; returns an error string or null. */
-    private val switchModel: (String) -> String? = { "模型切换不可用" }
+    private val switchModel: (String) -> String? = { Str.get(R.string.api_switch_unavailable) }
 ) {
 
     private var engine: ApplicationEngine? = null
@@ -537,7 +539,7 @@ class ApiServer(
 
     private fun snippetBlock(hits: List<SearchHit>, budget: Int): String {
         if (hits.isEmpty()) return ""
-        val sb = StringBuilder("【联网检索资料】\n")
+        val sb = StringBuilder(Str.get(R.string.apiweb_search_material_title))
         var left = budget
         hits.forEachIndexed { i, h ->
             val line = "[${i + 1}] ${h.title}\n${h.snippet}\n"
@@ -609,7 +611,7 @@ class ApiServer(
 
     private fun withRefs(messages: List<ChatMessage>, hits: List<SearchHit>): List<ChatMessage> {
         val block = StringBuilder()
-        block.append("【联网检索资料】以下内容刚刚从网页搜索得到，可能不完整或有误。\n")
+        block.append(Str.get(R.string.apiweb_material_note))
         var budget = 2400
         hits.forEachIndexed { i, h ->
             val line = "[${i + 1}] ${h.title}\n${h.snippet}\n"
@@ -617,7 +619,7 @@ class ApiServer(
             budget -= line.length
             block.append(line)
         }
-        block.append("\n回答要求：优先依据以上资料；用到的信息在句末标注来源编号，如 [1]。资料无法回答时直接说明不知道。")
+        block.append(Str.get(R.string.apiweb_answer_rule))
         val head = messages.first()
         return if (head.role == "system") {
             listOf(head.copy(content = head.content + "\n\n" + block)) + messages.drop(1)
@@ -743,12 +745,25 @@ class ApiServer(
     // ------------------------------------------------------------------ docs
 
     private fun indexHtml(): String {
-        val model = LlmEngine.modelDesc.ifBlank { "未加载模型" }
+        val model = LlmEngine.modelDesc.ifBlank { Str.get(R.string.model_not_loaded) }
         val ctx = LlmEngine.nCtx
+        val title = Str.get(R.string.apiweb_docs_title)
+        val sub = Str.get(R.string.apiweb_sub)
+        val kModel = Str.get(R.string.apiweb_label_model)
+        val kCtx = Str.get(R.string.apiweb_label_context)
+        val kEndpoints = Str.get(R.string.apiweb_endpoints_title)
+        val kCurl = Str.get(R.string.apiweb_curl_title)
+        val epChat = Str.get(R.string.apiweb_ep_chat)
+        val epCompletion = Str.get(R.string.apiweb_ep_completion)
+        val epModels = Str.get(R.string.apiweb_ep_models)
+        val epSwitch = Str.get(R.string.apiweb_ep_switch)
+        val epHealth = Str.get(R.string.apiweb_ep_health)
+        val epWeb = Str.get(R.string.apiweb_ep_web)
+        val hello = Str.get(R.string.sample_hello)
         return """
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mikan · 局域网接口</title>
+<title>$title</title>
 <style>
 :root{color-scheme:dark}
 body{margin:0;padding:32px 20px;background:#0b0f14;color:#e6edf6;
@@ -768,31 +783,31 @@ h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8b9bb0;ma
 a{color:#6da8ff}
 </style></head><body><div class="wrap">
 <h1>Mikan</h1>
-<div class="sub"><span class="dot"></span>OpenAI 兼容接口正在本地运行</div>
+<div class="sub"><span class="dot"></span>$sub</div>
 <div class="card">
-  <div class="row"><span class="k">模型</span><span>$model</span></div>
-  <div class="row"><span class="k">上下文</span><span>$ctx tokens</span></div>
+  <div class="row"><span class="k">$kModel</span><span>$model</span></div>
+  <div class="row"><span class="k">$kCtx</span><span>$ctx tokens</span></div>
   <div class="row"><span class="k">Base URL</span><code>/v1</code></div>
 </div>
-<h2>支持的端点</h2>
+<h2>$kEndpoints</h2>
 <div class="card" style="font-size:14px;line-height:2">
-  <code>POST /v1/chat/completions</code> 对话（支持 stream）<br>
-  <code>POST /v1/completions</code> 文本补全<br>
-  <code>GET /v1/models</code> 本地模型列表（含 loaded 标记）<br>
-  <code>POST /v1/models/load</code> 切换模型 {"id":"..."}<br>
-  <code>GET /health</code> 健康检查<br>
-  <a href="/">GET /</a> 网页版对话界面
+  <code>POST /v1/chat/completions</code> $epChat<br>
+  <code>POST /v1/completions</code> $epCompletion<br>
+  <code>GET /v1/models</code> $epModels<br>
+  <code>POST /v1/models/load</code> $epSwitch<br>
+  <code>GET /health</code> $epHealth<br>
+  <a href="/">GET /</a> $epWeb
 </div>
-<h2>curl 示例</h2>
+<h2>$kCurl</h2>
 <pre>curl http://HOST:PORT/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -d '{"messages":[{"role":"user","content":"你好"}]}'</pre>
+  -d '{"messages":[{"role":"user","content":"$hello"}]}'</pre>
 <h2>Python</h2>
 <pre>from openai import OpenAI
 client = OpenAI(base_url="http://HOST:PORT/v1", api_key="none")
 print(client.chat.completions.create(
     model="local",
-    messages=[{"role": "user", "content": "你好"}]
+    messages=[{"role": "user", "content": "$hello"}]
 ).choices[0].message.content)</pre>
 </div></body></html>
         """.trimIndent()

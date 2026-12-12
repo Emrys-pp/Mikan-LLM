@@ -51,6 +51,8 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.emrys.mikan.R
+import com.emrys.mikan.Str
+import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.delay
 
 @Composable
@@ -80,7 +82,7 @@ fun ApiScreen(c: AppController) {
         }
     }
 
-    val host = c.apiAddress.ifBlank { "设备局域网 IP" }
+    val host = c.apiAddress.ifBlank { Str.get(R.string.api_ip_placeholder) }
     val base = "http://$host:${c.port}/v1"
 
     Column(
@@ -90,7 +92,7 @@ fun ApiScreen(c: AppController) {
             .padding(horizontal = 18.dp)
     ) {
         Spacer(Modifier.height(14.dp))
-        PageTitle("局域网接口")
+        PageTitle(Str.get(R.string.api_title))
         Spacer(Modifier.height(16.dp))
 
         // ---------------- status
@@ -118,12 +120,12 @@ fun ApiScreen(c: AppController) {
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        if (c.apiRunning) "正在运行" else "未启动",
+                        if (c.apiRunning) Str.get(R.string.state_running) else Str.get(R.string.state_stopped),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f)
                     )
                     if (c.apiRunning) {
-                        IconAction(R.drawable.ic_copy, "复制地址") { c.copy(base, "地址已复制") }
+                        IconAction(R.drawable.ic_copy, Str.get(R.string.api_copy_address)) { c.copy(base, Str.get(R.string.api_address_copied)) }
                     }
                 }
                 Spacer(Modifier.height(10.dp))
@@ -147,21 +149,21 @@ fun ApiScreen(c: AppController) {
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (c.apiRunning) {
-                        PrimaryButton("停止服务", Modifier.weight(1f), R.drawable.ic_stop) { c.stopApi() }
+                        PrimaryButton(Str.get(R.string.api_stop), Modifier.weight(1f), R.drawable.ic_stop) { c.stopApi() }
                     } else {
                         PrimaryButton(
-                            "启动服务",
+                            Str.get(R.string.api_start),
                             Modifier.weight(1f),
                             R.drawable.ic_power,
                             enabled = c.modelReady
                         ) { startWithPermission() }
                     }
-                    GhostButton("换端口", enabled = !c.apiRunning) { showPort = true }
+                    GhostButton(Str.get(R.string.api_change_port), enabled = !c.apiRunning) { showPort = true }
                 }
                 if (!c.modelReady) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "需要先加载模型才能启动服务",
+                        Str.get(R.string.api_need_model),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -174,10 +176,10 @@ fun ApiScreen(c: AppController) {
             CardBox {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("扫码打开网页版", style = MaterialTheme.typography.bodyLarge)
+                        Text(Str.get(R.string.api_scan_web), style = MaterialTheme.typography.bodyLarge)
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "同一 Wi-Fi 下，用浏览器聊天，不用装客户端",
+                            Str.get(R.string.api_scan_web_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -193,8 +195,8 @@ fun ApiScreen(c: AppController) {
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f)
                     )
-                    IconAction(R.drawable.ic_copy, "复制网页地址") {
-                        c.copy("http://$host:${c.port}/", "网页地址已复制")
+                    IconAction(R.drawable.ic_copy, Str.get(R.string.api_copy_web)) {
+                        c.copy("http://$host:${c.port}/", Str.get(R.string.api_copy_web_done))
                     }
                 }
             }
@@ -202,43 +204,42 @@ fun ApiScreen(c: AppController) {
 
         // ---------------- copy into third-party clients
         Spacer(Modifier.height(20.dp))
-        SectionLabel("填到其他客户端")
+        SectionLabel(Str.get(R.string.api_other_clients))
         CardBox {
             val key = c.apiToken.ifBlank { "none" }
             val loaded = c.modelReady && c.modelId.isNotBlank()
-            val mid = if (loaded) c.modelId else "未加载模型"
+            val mid = if (loaded) c.modelId else Str.get(R.string.model_not_loaded)
             Text(
-                "在 Chatbox、LobeChat 这类客户端里选「自定义 / OpenAI」，把这四行照抄进去。" +
-                    "内容跟着当前模型与地址实时更新。",
+                Str.get(R.string.api_other_clients_1) +
+                    Str.get(R.string.api_other_clients_2),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (!c.apiRunning) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "先点上面的「启动服务」，地址才会变成真实的局域网 IP。",
+                    Str.get(R.string.api_other_clients_3),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
             Spacer(Modifier.height(10.dp))
-            CopyField("标题", "Mikan") { c.copy("Mikan", "标题已复制") }
-            CopyField("地址", base) { c.copy(base, "地址已复制") }
-            CopyField("API 密钥", key) { c.copy(key, "密钥已复制") }
-            CopyField("模型 ID", mid, enabled = loaded) {
-                c.copy(mid, "模型 ID 已复制")
+            CopyField(Str.get(R.string.api_field_title), "Mikan") { c.copy("Mikan", Str.get(R.string.api_title_copied)) }
+            CopyField(Str.get(R.string.api_field_address), base) { c.copy(base, Str.get(R.string.api_address_copied)) }
+            CopyField(Str.get(R.string.api_field_key), key) { c.copy(key, Str.get(R.string.api_key_copied)) }
+            CopyField(Str.get(R.string.api_field_model), mid, enabled = loaded) {
+                c.copy(mid, Str.get(R.string.api_model_copied))
             }
             Spacer(Modifier.height(12.dp))
-            GhostButton("复制全部四行", Modifier.fillMaxWidth()) {
+            GhostButton(Str.get(R.string.api_copy_all), Modifier.fillMaxWidth()) {
                 c.copy(
-                    "标题：Mikan\n地址：$base\nAPI 密钥：$key\n模型 ID：" +
-                        (if (loaded) mid else "（先加载一个模型）"),
-                    "四行已复制"
+                    Str.get(R.string.api_copy_all_lines, base, key, if (loaded) mid else Str.get(R.string.api_load_model_first)),
+                    Str.get(R.string.api_four_copied)
                 )
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                "地址末尾带 /v1；客户端自己会补 /v1 的话，把结尾删掉。没设口令时密钥填 none 即可。点「验证」应能拉到模型列表。",
+                Str.get(R.string.api_four_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -246,11 +247,11 @@ fun ApiScreen(c: AppController) {
 
         // ---------------- auth
         Spacer(Modifier.height(20.dp))
-        SectionLabel("访问控制")
+        SectionLabel(Str.get(R.string.api_access_control))
         CardBox {
             SettingRow(
-                "接口口令",
-                if (c.apiToken.isBlank()) "未设置，局域网内任何人可调用" else "已开启，请求需带 Bearer 口令"
+                Str.get(R.string.api_passphrase),
+                if (c.apiToken.isBlank()) Str.get(R.string.api_passphrase_off) else Str.get(R.string.api_passphrase_on)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SwitchBox(c.apiToken.isNotBlank()) { on ->
@@ -267,28 +268,28 @@ fun ApiScreen(c: AppController) {
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f)
                     )
-                    TextActionSmall("修改") { showToken = true }
+                    TextActionSmall(Str.get(R.string.action_edit)) { showToken = true }
                 }
             }
         }
 
         // ---------------- endpoints
         Spacer(Modifier.height(20.dp))
-        SectionLabel("可用端点")
+        SectionLabel(Str.get(R.string.api_endpoints))
         CardBox {
-            KeyValue("网页对话", "GET  /", mono = true)
-            KeyValue("接口说明", "GET  /docs", mono = true)
-            KeyValue("对话", "POST /v1/chat/completions", mono = true)
-            KeyValue("补全", "POST /v1/completions", mono = true)
-            KeyValue("模型列表", "GET  /v1/models", mono = true)
-            KeyValue("切换模型", "POST /v1/models/load", mono = true)
-            KeyValue("健康", "GET  /health", mono = true)
+            KeyValue(Str.get(R.string.api_ep_web), "GET  /", mono = true)
+            KeyValue(Str.get(R.string.api_ep_docs), "GET  /docs", mono = true)
+            KeyValue(Str.get(R.string.conversation), "POST /v1/chat/completions", mono = true)
+            KeyValue(Str.get(R.string.api_ep_completion), "POST /v1/completions", mono = true)
+            KeyValue(Str.get(R.string.api_ep_models), "GET  /v1/models", mono = true)
+            KeyValue(Str.get(R.string.api_ep_switch), "POST /v1/models/load", mono = true)
+            KeyValue(Str.get(R.string.api_ep_health), "GET  /health", mono = true)
         }
 
         // ---------------- examples
         Spacer(Modifier.height(20.dp))
-        SectionLabel("curl 试一下")
-        CodeSample(c, "bash", "curl $base/chat/completions \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"messages\":[{\"role\":\"user\",\"content\":\"你好\"}]}'")
+        SectionLabel(Str.get(R.string.api_try_curl))
+        CodeSample(c, "bash", "curl $base/chat/completions \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"messages\":[{\"role\":\"user\",\"content\":\"${Str.get(R.string.sample_hello)}\"}]}'")
 
         Spacer(Modifier.height(12.dp))
         SectionLabel("Python (OpenAI SDK)")
@@ -298,7 +299,7 @@ fun ApiScreen(c: AppController) {
                 "client = OpenAI(base_url=\"$base\", api_key=\"${if (c.apiToken.isBlank()) "none" else c.apiToken}\")\n" +
                 "r = client.chat.completions.create(\n" +
                 "    model=\"local\",\n" +
-                "    messages=[{\"role\": \"user\", \"content\": \"你好\"}],\n" +
+                "    messages=[{\"role\": \"user\", \"content\": \"${Str.get(R.string.sample_hello)}\"}],\n" +
                 ")\n" +
                 "print(r.choices[0].message.content)"
         )
@@ -314,8 +315,8 @@ fun ApiScreen(c: AppController) {
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "服务运行在前台服务里，退出应用界面或锁屏都会继续；在系统通知里可以随时停止。" +
-                        "同一时间只会处理一个请求，多个客户端并发时会排队。",
+                    Str.get(R.string.api_fg_note_1) +
+                        Str.get(R.string.api_fg_note_2),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -333,16 +334,16 @@ fun ApiScreen(c: AppController) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(20.dp)) {
-                    Text("修改端口", style = MaterialTheme.typography.titleLarge)
+                    Text(Str.get(R.string.api_edit_port), style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.height(12.dp))
-                    DialogField(text, { text = it.filter { ch -> ch.isDigit() }.take(5) }, "8080", "端口号")
+                    DialogField(text, { text = it.filter { ch -> ch.isDigit() }.take(5) }, "8080", Str.get(R.string.api_port_label))
                     Spacer(Modifier.height(16.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        GhostButton("取消", Modifier.weight(1f)) { showPort = false }
-                        PrimaryButton("保存", Modifier.weight(1f)) {
+                        GhostButton(Str.get(R.string.action_cancel), Modifier.weight(1f)) { showPort = false }
+                        PrimaryButton(Str.get(R.string.action_save), Modifier.weight(1f)) {
                             val p = text.toIntOrNull()
                             if (p == null || p !in 1024..65535) {
-                                c.toast("端口需在 1024 - 65535 之间")
+                                c.toast(Str.get(R.string.api_port_range))
                             } else {
                                 c.updatePort(p)
                                 showPort = false
@@ -363,22 +364,22 @@ fun ApiScreen(c: AppController) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(20.dp)) {
-                    Text("接口口令", style = MaterialTheme.typography.titleLarge)
+                    Text(Str.get(R.string.api_passphrase), style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "客户端请求头需带 Authorization: Bearer <口令>",
+                        Str.get(R.string.api_bearer_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(12.dp))
-                    DialogField(text, { text = it.trim() }, "留空则关闭校验", "口令")
+                    DialogField(text, { text = it.trim() }, Str.get(R.string.api_passphrase_hint), Str.get(R.string.api_passphrase_short))
                     Spacer(Modifier.height(16.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        GhostButton("取消", Modifier.weight(1f)) { showToken = false }
-                        PrimaryButton("保存", Modifier.weight(1f)) {
+                        GhostButton(Str.get(R.string.action_cancel), Modifier.weight(1f)) { showToken = false }
+                        PrimaryButton(Str.get(R.string.action_save), Modifier.weight(1f)) {
                             c.updateToken(text)
                             showToken = false
-                            c.toast(if (text.isBlank()) "已关闭口令校验" else "已设置口令")
+                            c.toast(if (text.isBlank()) Str.get(R.string.api_passphrase_disabled) else Str.get(R.string.api_passphrase_enabled))
                         }
                     }
                 }
@@ -415,7 +416,7 @@ private fun CopyField(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
-        IconAction(R.drawable.ic_copy, "复制$label", enabled = enabled, onClick = onCopy)
+        IconAction(R.drawable.ic_copy, Str.get(R.string.api_copy_label, label), enabled = enabled, onClick = onCopy)
     }
 }
 
@@ -452,7 +453,7 @@ private fun CodeSample(c: AppController, lang: String, code: String) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
-                TextActionSmall("复制") { c.copy(code, "已复制") }
+                TextActionSmall(Str.get(R.string.action_copy)) { c.copy(code, Str.get(R.string.copied)) }
             }
             Spacer(Modifier.height(6.dp))
             Text(
@@ -475,7 +476,7 @@ private fun QrCode(url: String) {
             Box(Modifier.padding(6.dp)) {
                 Image(
                     bitmap = bmp.asImageBitmap(),
-                    contentDescription = "接口地址二维码",
+                    contentDescription = stringResource(R.string.api_qr_desc),
                     modifier = Modifier.size(86.dp)
                 )
             }

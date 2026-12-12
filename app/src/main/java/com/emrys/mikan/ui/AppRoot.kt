@@ -1,5 +1,7 @@
 package com.emrys.mikan.ui
 
+import com.emrys.mikan.Str
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -50,15 +52,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.emrys.mikan.R
+import androidx.compose.ui.res.stringResource
 import com.emrys.mikan.ui.theme.LocalLlmTheme
 
 private data class Tab(val icon: Int, val label: String)
 
 private val TABS = listOf(
-    Tab(R.drawable.ic_tab_chat, "对话"),
-    Tab(R.drawable.ic_tab_models, "模型"),
-    Tab(R.drawable.ic_tab_api, "接口"),
-    Tab(R.drawable.ic_tab_settings, "设置")
+    Tab(R.drawable.ic_tab_chat, Str.get(R.string.conversation)),
+    Tab(R.drawable.ic_tab_models, Str.get(R.string.model)),
+    Tab(R.drawable.ic_tab_api, Str.get(R.string.tab_api)),
+    Tab(R.drawable.ic_tab_settings, Str.get(R.string.tab_settings))
 )
 
 @Composable
@@ -105,21 +108,21 @@ fun AppRoot(c: AppController) {
             if (c.showBatteryPrompt) {
                 AlertDialog(
                     onDismissRequest = { c.dismissBatteryPrompt() },
-                    title = { Text("让模型在后台不被冻结") },
+                    title = { Text(stringResource(R.string.battery_prompt_title)) },
                     text = {
                         Text(
-                            "把本应用的电池策略设成「无限制」，切到别的应用或锁屏时，" +
-                                "局域网接口和长回答才不会被系统掐断。"
+                            stringResource(R.string.battery_prompt_text_1) +
+                                stringResource(R.string.battery_prompt_text_2)
                         )
                     },
                     confirmButton = {
                         TextButton(onClick = {
                             c.dismissBatteryPrompt()
                             c.openBatterySettings()
-                        }) { Text("去设置") }
+                        }) { Text(stringResource(R.string.action_open_settings)) }
                     },
                     dismissButton = {
-                        TextButton(onClick = { c.dismissBatteryPrompt() }) { Text("以后再说") }
+                        TextButton(onClick = { c.dismissBatteryPrompt() }) { Text(stringResource(R.string.action_later)) }
                     }
                 )
             }
@@ -268,7 +271,7 @@ private fun LockScreenPage(c: AppController) {
     LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) } }
 
     val clock = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(now))
-    val date = java.text.SimpleDateFormat("M月d日 EEEE", java.util.Locale.CHINA).format(java.util.Date(now))
+    val date = java.text.SimpleDateFormat(stringResource(R.string.date_pattern), java.util.Locale.getDefault()).format(java.util.Date(now))
 
     val reply = c.activeReply
     val live by androidx.compose.runtime.produceState(0f, reply) {
@@ -347,7 +350,7 @@ private fun LockScreenPage(c: AppController) {
         }
 
         Text(
-            "轻点任意位置返回",
+            stringResource(R.string.tap_to_go_back),
             color = Color(0xFF3A3A3A),
             fontSize = 12.sp,
             modifier = Modifier

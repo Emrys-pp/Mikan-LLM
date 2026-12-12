@@ -1,5 +1,9 @@
 package com.emrys.mikan.core.adb
 
+import com.emrys.mikan.Str
+
+import com.emrys.mikan.R
+
 import android.content.Context
 import android.util.Log
 import java.util.concurrent.Executors
@@ -68,7 +72,7 @@ object AdbShell {
 
     /** Connects to the saved address; reconnects when the old socket died. */
     fun connect(context: Context, addr: String = savedAddress(context)): String {
-        val (host, port) = split(addr) ?: return "地址格式应为 IP:端口"
+        val (host, port) = split(addr) ?: return Str.get(R.string.err_addr_format)
         disconnect()
         appContext = context.applicationContext
         lastError = ""
@@ -104,7 +108,7 @@ object AdbShell {
             Log.w(TAG, "saved address failed: $err")
         }
         val port = AdbMdns.findPort(context, AdbMdns.TLS_CONNECT, timeoutMs)
-            ?: return "没找到无线调试端口（确认无线调试已打开）"
+            ?: return Str.get(R.string.err_port_not_found)
         return connect(context, "127.0.0.1:" + port)
     }
 
@@ -121,7 +125,7 @@ object AdbShell {
             appContext?.let { connectAuto(it, 4_000) }
             c = client
         }
-        if (c == null) return "!ERR 未连接无线调试"
+        if (c == null) return Str.get(R.string.err_shell_offline)
         val future = executor.submit<String> {
             try {
                 c.shell(cmd, timeoutMs)
@@ -135,7 +139,7 @@ object AdbShell {
             future.get(timeoutMs + 4_000, TimeUnit.MILLISECONDS)
         } catch (e: Exception) {
             future.cancel(true)
-            "!ERR 超时"
+            Str.get(R.string.err_shell_timeout)
         }
     }
 

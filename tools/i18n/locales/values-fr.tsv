@@ -1,0 +1,190 @@
+action_back	Retour
+action_cancel	Annuler
+action_close	Fermer
+action_collapse	Replier
+action_expand	Déplier
+action_connect	Connecter
+action_disconnect	Déconnecter
+action_copy	Copier
+action_delete	Supprimer
+action_download	Télécharger
+action_edit	Modifier
+action_load	Charger
+action_lock	Verrouiller l'écran
+action_new_chat	Nouvelle discussion
+action_open_settings	Ouvrir les réglages
+action_pick	Choisir
+action_regenerate	Régénérer
+action_remove	Retirer
+action_restore_defaults	Réinitialiser
+action_retry	Réessayer
+action_save	Enregistrer
+action_search	Rechercher
+action_send	Envoyer
+action_start_download	Lancer le téléchargement
+action_stop	Arrêter
+action_uninstall	Désinstaller
+action_later	Plus tard
+action_add_url	Ajouter un modèle
+action_attach	Ajouter un fichier
+action_import	Importer un fichier GGUF
+action_clear	Vider
+action_clear_history	Supprimer toutes les discussions
+action_web	Web
+tab_api	API
+tab_chat	Discuter
+tab_models	Modèles
+tab_settings	Réglages
+style_brief	Bref
+style_standard	Standard
+style_detailed	Détaillé
+theme_system	Système
+theme_light	Clair
+theme_dark	Sombre
+state_done	Terminé
+state_installed	Installé
+state_running	En cours
+state_stopped	Arrêté
+state_stopped_plan	Arrêté
+tag_advanced	Avancé
+tag_extreme	Extrême
+tag_large	Grand
+tag_light	Léger
+tag_recommended	Recommandé
+count_conversations	%1$d
+count_items	%1$d élément(s)
+count_messages_short	 messages
+count_models	%1$d
+count_rounds	%1$d tours
+about_mikan	À propos de Mikan
+about_title	À propos
+about_features	Fonctionnalités
+about_licenses	Licences open source
+about_privacy	Confidentialité
+about_row_version	Version %1$s · Licences et crédits
+about_copy_crash	Copier le dernier journal de plantage
+about_copy_link	Copier le lien
+about_open_browser	Ouvrir dans le navigateur
+about_github	Page du projet GitHub
+by_emrys	by Emrys
+lang_system	Système
+model	Modèle
+model_not_loaded	Aucun modèle chargé
+model_sheet_title	Aucun modèle chargé. Choisissez-en un
+chat_history	Discussions
+chat_history_long	Historique des discussions
+conversation	Discussion
+hint_input	Écrivez un message…
+storage_models	Fichiers de modèle
+storage_model_count	Modèles
+models_add	Ajouter un modèle
+models_all_installed	Tous les modèles recommandés sont installés.
+models_empty	Aucun modèle. Touchez une ligne de la liste recommandée pour télécharger, ou importez un .gguf depuis votre gestionnaire de fichiers.
+models_from_url	Depuis un lien
+models_gguf_only	Fichier .gguf unique uniquement. Les modèles fragmentés (*-00001-of-00002) ne sont pas pris en charge et sont filtrés des résultats.
+models_import_file	Importer un fichier
+models_in_use	En cours d'utilisation
+models_installed	Modèles installés
+models_recommended	Modèles recommandés
+models_search_hf	Rechercher sur HuggingFace
+api_title	API locale
+api_start	Démarrer le service
+api_stop	Arrêter le service
+api_starting	Démarrage…
+api_field_address	Adresse
+api_field_key	Clé API
+api_field_model	ID du modèle
+api_field_title	Nom
+api_ep_completion	Complétion
+api_ep_docs	Doc API
+api_ep_health	État
+api_ep_models	Liste des modèles
+api_ep_switch	Changer de modèle
+api_ep_web	Discussion web
+api_endpoints	Points de terminaison disponibles
+api_port_label	Port
+api_passphrase_short	Mot de passe
+api_copy_address	Copier l'adresse
+api_copy_web	Copier l'adresse web
+api_channel_name	API locale
+api_address_copied	Adresse copiée
+api_key_copied	Clé API copiée
+api_model_copied	ID du modèle copié
+api_title_copied	Nom copié
+api_four_copied	Les quatre lignes copiées
+api_copy_web_done	Adresse web copiée
+api_qr_desc	QR code de l'adresse API
+api_scan_web	Scanner pour ouvrir la version web
+api_need_model	Chargez un modèle avant de démarrer le service
+api_not_ready	L'application n'est pas encore initialisée
+api_notif_title	API locale en cours d'exécution
+api_switch_unavailable	Changement de modèle indisponible
+api_bearer_hint	Les clients doivent envoyer Authorization: Bearer <mot de passe>
+api_access_control	Contrôle d'accès
+apps_filter_all	Tout
+apps_filter_keep	Conserver
+apps_filter_stop	Arrêter
+apps_not_running	Non actif
+apps_mem_unavailable	Mémoire inaccessible
+apps_reading_mem	Lecture de l'utilisation mémoire
+apps_stop_count	%1$d à arrêter · %2$d au total
+avg_speed	Moy. %1$s tok/s
+connect_failed	Échec de connexion : %1$s
+pair_failed_fmt	Échec de l'appariement : %1$s
+pair_ok_connect_failed	Apparié, mais connexion échouée : %1$s
+search_reading	Lecture du contenu des pages
+sources_count	Sources %1$d
+seconds_suffix	 · %1$ds
+steps_count	%1$d étapes
+steps_value	%1$d étapes
+threads_value	%1$d / %2$d cœurs
+tokens_so_far	%1$d tokens au total
+measured_speed	(mesuré %1$s)
+stats_pending	Mesure…
+mem_empty	Mémoire --
+mem_unlimited	Illimité
+mirror_auto	Auto (choisi par IP)
+mirror_auto_prefix	Auto ·
+mirror_checking	Vérification…
+mirror_cn	Miroir Chine hf-mirror.com
+mirror_custom	Adresse personnalisée
+mirror_official	Officiel huggingface.co
+mirror_recheck	Revérifier
+switched_to	Basculé sur %1$s
+sample_hello	Bonjour
+extreme_failed	Mode extrême échoué
+extreme_stopped_apps	%1$d applications arrêtées
+extreme_skipped	Pas de canal shell (débogage sans fil non connecté), ignoré
+dl_waiting_size	%1$s · en attente de la taille du serveur
+download_done	Téléchargé %1$s
+download_failed	Téléchargement échoué
+download_failed_fmt	Téléchargement échoué : %1$s
+import_done	Importé %1$s
+import_failed	Import échoué : %1$s
+load_failed	Chargement échoué : %1$s
+hf_error	Erreur : %1$s
+Essayez le miroir ou réessayez plus tard
+hf_search_hint	Rechercher des dépôts de modèles
+hf_search_tip	Saisissez un mot-clé, ex. qwen3 / gemma gguf
+hf_search_title	Recherche en ligne
+importing	Import…
+loading_ellipsis	Chargement…
+loading_prefix	Chargement
+load_model_first	Chargez d'abord un modèle
+deep_think	Réflexion approfondie
+deep_think_steps	Réflexion · %1$d
+web_material_header	
+
+[Documents trouvés]
+
+voice_mode_system	Système
+voice_mode_auto	Auto
+voice_mode_offline	Hors ligne
+voice_hold_to_talk	Maintenir pour parler
+voice_release	Relâcher pour envoyer
+voice_recognizing	Reconnaissance…
+voice_transcribing	Transcription de l'audio %1$.1fs…
+voice_model_ready	%1$s prêt
+voice_offline_models	Modèles vocaux hors ligne
+voice_source_system	Reconnaissance système %1$.1fs
+voice_too_short	Trop court (%1$.1fs)

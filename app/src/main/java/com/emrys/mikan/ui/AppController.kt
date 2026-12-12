@@ -1,5 +1,9 @@
 package com.emrys.mikan.ui
 
+import com.emrys.mikan.Str
+
+import com.emrys.mikan.R
+
 import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -36,6 +40,7 @@ import com.emrys.mikan.data.CustomModel
 import com.emrys.mikan.data.HfFile
 import com.emrys.mikan.data.HfRepo
 import com.emrys.mikan.data.InstalledModel
+import com.emrys.mikan.data.Lang
 import com.emrys.mikan.data.ModelCatalog
 import com.emrys.mikan.data.ModelSpec
 import com.emrys.mikan.data.ModelStore
@@ -168,6 +173,7 @@ class AppController(private val app: Context) {
     // ---------------------------------------------------- observable settings
 
     var themeMode by mutableStateOf(prefs.themeMode)
+    var lang by mutableStateOf(Lang.current(app))
         private set
     var hfSource by mutableStateOf(prefs.hfSource)
         private set
@@ -252,7 +258,7 @@ class AppController(private val app: Context) {
     var history by mutableStateOf<List<Conversation>>(emptyList())
         private set
 
-    var currentTitle by mutableStateOf("新对话")
+    var currentTitle by mutableStateOf(Str.get(R.string.new_chat))
         private set
     var currentId by mutableStateOf("")
         private set
@@ -265,7 +271,7 @@ class AppController(private val app: Context) {
     var generating by mutableStateOf(false)
         private set
 
-    var statusLine by mutableStateOf("未加载模型")
+    var statusLine by mutableStateOf(Str.get(R.string.model_not_loaded))
         private set
     var modelReady by mutableStateOf(false)
         private set
@@ -484,9 +490,9 @@ class AppController(private val app: Context) {
         speedText = if (tps > 0f) String.format(Locale.ROOT, "%.1f tok/s", tps) else ""
         if (path != null) profile = engineProfile()
         statusLine = when {
-            loading -> "正在加载 " + (loadingPath.takeIf { it.isNotBlank() }
-                ?.let { File(it).nameWithoutExtension } ?: "模型") + "…"
-            path == null -> if (installed.isEmpty()) "还没有模型，去「模型」页下载" else "未加载模型"
+            loading -> Str.get(R.string.loading_prefix) + (loadingPath.takeIf { it.isNotBlank() }
+                ?.let { File(it).nameWithoutExtension } ?: Str.get(R.string.model)) + "…"
+            path == null -> if (installed.isEmpty()) Str.get(R.string.status_no_model) else Str.get(R.string.model_not_loaded)
             else -> buildString {
                 append(File(path).nameWithoutExtension)
                 if (LlmEngine.nCtx > 0) append(" · ").append(LlmEngine.nCtx)
@@ -543,14 +549,14 @@ class AppController(private val app: Context) {
             LlmEngine.modelBytes - OVERHEAD_MB.toLong() * 1048576L
         if (budget <= 0L) {
             LlmEngine.unload()
-            return "模型权重已超过内存上限 %.1f GB".format(prefs.memLimitMb / 1024f) to null
+            return Str.get(R.string.status_over_mem).format(prefs.memLimitMb / 1024f) to null
         }
         if (perToken <= 0L) return null to null
         val fit = ((budget / perToken).toInt() / 512 * 512).coerceIn(2048, 16384)
         if (fit >= LlmEngine.nCtx) return null to null
         err = LlmEngine.load(path, fit, prefs.threads, 0)
         if (err != null) return err to null
-        return null to "内存上限 %.1f GB：上下文自动降到 %dK".format(
+        return null to Str.get(R.string.status_ctx_reduced).format(
             prefs.memLimitMb / 1024f, fit / 1024
         )
     }
@@ -559,7 +565,7 @@ class AppController(private val app: Context) {
         if (loading) return
         val file = File(path)
         if (!file.exists()) {
-            toast("模型文件不存在")
+            toast(Str.get(R.string.err_model_file_missing))
             return
         }
         loading = true
@@ -571,7 +577,7 @@ class AppController(private val app: Context) {
                 loading = false
                 loadingPath = ""
                 if (err != null) {
-                    toast("加载失败：$err")
+                    toast(Str.get(R.string.load_failed, err))
                     updateStatus()
                 } else {
                     prefs.activeModelPath = path
@@ -595,8 +601,8 @@ class AppController(private val app: Context) {
      */
     fun switchModelBlocking(path: String): String? {
         val file = File(path)
-        if (!file.exists()) return "模型文件不存在"
-        if (loading) return "另一个模型正在加载，请稍后重试"
+        if (!file.exists()) return Str.get(R.string.err_model_file_missing)
+        if (loading) return Str.get(R.string.err_other_loading)
         if (LlmEngine.loadedPath == path) return null
         if (generating) LlmEngine.stop()
         main.post { loading = true; loadingPath = path; updateStatus() }
@@ -612,9 +618,9 @@ class AppController(private val app: Context) {
             refreshModels()
             toast(
                 when {
-                    err != null -> "加载失败：$err"
+                    err != null -> Str.get(R.string.load_failed, err)
                     note != null -> note
-                    else -> "已切换到 ${file.nameWithoutExtension}"
+                    else -> Str.get(R.string.switched_to, file.nameWithoutExtension)
                 }
             )
         }
@@ -637,21 +643,21 @@ class AppController(private val app: Context) {
         }
         store.delete(model.file)
         refreshModels()
-        toast("已删除 ${model.name}")
+        toast(Str.get(R.string.model_deleted, model.name))
     }
 
     fun importUri(uri: android.net.Uri) {
-        toast("正在导入…")
+        toast(Str.get(R.string.importing))
         io.execute {
             try {
                 val f = store.importUri(uri)
                 main.post {
                     refreshModels()
-                    toast("导入成功：${f.name}")
+                    toast(Str.get(R.string.import_done, f.name))
                     loadModel(f.absolutePath)
                 }
             } catch (e: Exception) {
-                main.post { toast("导入失败：${e.message}") }
+                main.post { toast(Str.get(R.string.import_failed, e.message ?: "")) }
             }
         }
     }
@@ -680,13 +686,13 @@ class AppController(private val app: Context) {
                 main.post {
                     downloads = downloads - fileName
                     refreshModels()
-                    toast("下载完成：$fileName")
+                    toast(Str.get(R.string.download_done, fileName))
                     if (LlmEngine.loadedPath == null) loadModel(store.fileFor(fileName).absolutePath)
                 }
             } catch (e: Exception) {
                 main.post {
                     downloads = downloads - fileName
-                    toast("下载失败：${e.message}")
+                    toast(Str.get(R.string.download_failed_fmt, e.message ?: ""))
                     refreshModels()
                 }
             }
@@ -714,7 +720,7 @@ class AppController(private val app: Context) {
                 }
             } catch (e: Exception) {
                 main.post {
-                    hfError = e.message ?: "搜索失败"
+                    hfError = e.message ?: Str.get(R.string.search_failed)
                     hfBusy = false
                 }
             }
@@ -734,7 +740,7 @@ class AppController(private val app: Context) {
                 }
             } catch (e: Exception) {
                 main.post {
-                    hfError = e.message ?: "读取文件列表失败"
+                    hfError = e.message ?: Str.get(R.string.hf_list_failed)
                     hfBusy = false
                 }
             }
@@ -799,11 +805,11 @@ class AppController(private val app: Context) {
         voiceCancelArmed = false
         if (cancel) {
             cancelVoice()
-            toast("已取消")
+            toast(Str.get(R.string.cancelled))
             return
         }
         if (speech != null) {
-            voiceHint = "识别中…"
+            voiceHint = Str.get(R.string.voice_recognizing)
             runCatching { speech?.stopListening() }
         } else {
             stopLocalVoice()
@@ -844,11 +850,11 @@ class AppController(private val app: Context) {
             return
         }
         sr.setRecognitionListener(object : RecognitionListener {
-            override fun onReadyForSpeech(params: Bundle?) { voiceHint = "松手结束 · 上滑取消" }
-            override fun onBeginningOfSpeech() { voiceHint = "松手结束 · 上滑取消" }
+            override fun onReadyForSpeech(params: Bundle?) { voiceHint = Str.get(R.string.voice_hint_slide) }
+            override fun onBeginningOfSpeech() { voiceHint = Str.get(R.string.voice_hint_slide) }
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
-            override fun onEndOfSpeech() { voiceHint = "识别中…" }
+            override fun onEndOfSpeech() { voiceHint = Str.get(R.string.voice_recognizing) }
             override fun onEvent(eventType: Int, params: Bundle?) {}
 
             override fun onPartialResults(partialResults: Bundle?) {
@@ -864,7 +870,7 @@ class AppController(private val app: Context) {
                     ?.firstOrNull().orEmpty()
                 val cost = (System.currentTimeMillis() - voiceStartAt) / 1000f
                 finishSystem()
-                deliverVoice(text, "系统识别 ${"%.1f".format(cost)}s")
+                deliverVoice(text, Str.get(R.string.voice_source_system, cost))
             }
 
             override fun onError(error: Int) {
@@ -882,7 +888,7 @@ class AppController(private val app: Context) {
                     error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ||
                     error == SpeechRecognizer.ERROR_SERVER
                 if (voiceMode == 0 && networkish && voiceInstalled.isNotEmpty()) {
-                    voiceHint = "系统识别不可用，改用离线"
+                    voiceHint = Str.get(R.string.voice_fallback_offline)
                     startLocalVoice()
                 } else {
                     voiceState = 0
@@ -893,7 +899,7 @@ class AppController(private val app: Context) {
         })
         speech = sr
         voiceState = 1
-        voiceHint = "松手结束 · 上滑取消"
+        voiceHint = Str.get(R.string.voice_hint_slide)
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, "zh-CN")
@@ -907,7 +913,7 @@ class AppController(private val app: Context) {
                 finishSystem()
                 voiceState = 0
                 voiceHint = ""
-                toast("系统识别启动失败")
+                toast(Str.get(R.string.voice_start_failed))
             }
         }, if (attempt == 0) 120L else 220L)
     }
@@ -919,37 +925,37 @@ class AppController(private val app: Context) {
     }
 
     private fun systemErrorText(error: Int): String = when (error) {
-        SpeechRecognizer.ERROR_AUDIO -> "麦克风被占用"
-        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "缺少录音权限"
+        SpeechRecognizer.ERROR_AUDIO -> Str.get(R.string.voice_err_mic_busy)
+        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> Str.get(R.string.voice_err_permission)
         SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
-            "系统识别需要联网，网络不可用"
-        SpeechRecognizer.ERROR_NO_MATCH -> "没听清，再说一次"
-        SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "没有检测到说话"
-        SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "识别器忙，稍后再试"
-        SpeechRecognizer.ERROR_SERVER -> "识别服务出错"
-        SpeechRecognizer.ERROR_CLIENT -> "系统语音服务没接上（5）"
-        else -> "识别失败（$error）"
+            Str.get(R.string.voice_err_offline)
+        SpeechRecognizer.ERROR_NO_MATCH -> Str.get(R.string.voice_err_no_match)
+        SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> Str.get(R.string.voice_err_no_speech)
+        SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> Str.get(R.string.voice_err_busy)
+        SpeechRecognizer.ERROR_SERVER -> Str.get(R.string.voice_err_service)
+        SpeechRecognizer.ERROR_CLIENT -> Str.get(R.string.voice_err_client)
+        else -> Str.get(R.string.voice_err_code, error)
     }
 
     private fun startLocalVoice() {
         val model = voiceStore.installed()
         if (model == null) {
             voiceState = 0
-            toast("还没有离线模型：设置 → 语音输入")
+            toast(Str.get(R.string.voice_no_offline_model))
             return
         }
         if (!VoiceEngine.available) {
             voiceState = 0
-            toast("语音组件不可用")
+            toast(Str.get(R.string.voice_unavailable))
             return
         }
         if (!capture.start()) {
             voiceState = 0
-            toast("打不开麦克风，检查录音权限")
+            toast(Str.get(R.string.voice_err_mic_open))
             return
         }
         voiceState = 1
-        voiceHint = "松手结束 · 上滑取消"
+        voiceHint = Str.get(R.string.voice_hint_slide)
         // Hard cap: a stuck finger should not turn one sentence into 30 s of audio.
         main.postDelayed({
             if (voiceState == 1 && speech == null) endHold(false)
@@ -962,7 +968,7 @@ class AppController(private val app: Context) {
         if (pcm.size < 4_800) {
             voiceState = 0
             voiceHint = ""
-            toast("太短了（${"%.1f".format(secs)}s）")
+            toast(Str.get(R.string.voice_too_short, secs))
             return
         }
         val model = voiceStore.installed() ?: run {
@@ -971,7 +977,7 @@ class AppController(private val app: Context) {
             return
         }
         voiceState = 2
-        voiceHint = "正在转写 ${"%.1f".format(secs)}s 音频…"
+        voiceHint = Str.get(R.string.voice_transcribing, secs)
         val path = voiceStore.path(model)
         val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 6)
         io.execute {
@@ -979,18 +985,18 @@ class AppController(private val app: Context) {
             val err = VoiceEngine.load(path)
             val loadMs = System.currentTimeMillis() - t0
             if (err != null) {
-                main.post { voiceState = 0; voiceHint = ""; toast("离线识别失败：$err") }
+                main.post { voiceState = 0; voiceHint = ""; toast(Str.get(R.string.voice_offline_failed, err)) }
                 return@execute
             }
             val t1 = System.currentTimeMillis()
             val text = VoiceEngine.transcribe(pcm, threads, "")   // "" = auto language
             val asrMs = System.currentTimeMillis() - t1
-            val note = "加载 ${loadMs}ms · 转写 ${asrMs}ms · 音频 ${"%.1f".format(secs)}s"
+            val note = Str.get(R.string.voice_timing, loadMs, asrMs, secs)
             main.post {
                 voiceState = 0
                 if (text.isBlank()) {
                     voiceHint = ""
-                    toast("没听清，再说一次（$note）")
+                    toast(Str.get(R.string.voice_no_match_note, note))
                 } else {
                     deliverVoice(text, note)
                 }
@@ -1004,7 +1010,7 @@ class AppController(private val app: Context) {
         voiceHint = note
         main.postDelayed({ if (voiceState == 0) voiceHint = "" }, 3000)
         if (clean.isBlank()) {
-            toast("没听清，再说一次")
+            toast(Str.get(R.string.voice_err_no_match))
             return
         }
         voiceResult = clean
@@ -1028,7 +1034,7 @@ class AppController(private val app: Context) {
                 voiceDownloading = null
                 voiceProgress = 0f
                 refreshVoice()
-                if (err == null) toast("${m.name} 已就绪") else if (err != "已取消") toast("下载失败：$err")
+                if (err == null) toast(Str.get(R.string.voice_model_ready, m.name)) else if (err != "已取消" && err != Str.get(R.string.action_cancel)) toast(Str.get(R.string.download_failed_fmt, err))
             }
         }
     }
@@ -1036,7 +1042,7 @@ class AppController(private val app: Context) {
     fun deleteVoiceModel(m: VoiceStore.VoiceModel) {
         voiceStore.delete(m)
         refreshVoice()
-        toast("已删除 ${m.name}")
+        toast(Str.get(R.string.model_deleted, m.name))
     }
 
     // ------------------------------------------------------------------- chat
@@ -1085,7 +1091,7 @@ class AppController(private val app: Context) {
         messages.clear()
         newConversation(save = false)
         refreshHistory()
-        toast("已清空对话记录")
+        toast(Str.get(R.string.history_cleared))
     }
 
     fun refreshHistory() {
@@ -1112,7 +1118,7 @@ class AppController(private val app: Context) {
                 )
             }
         if (stored.isEmpty()) return
-        val title = if (c.title == "新对话" || c.title.isBlank()) convStore.deriveTitle(stored) else c.title
+        val title = if (c.title == Str.get(R.string.new_chat) || c.title.isBlank()) convStore.deriveTitle(stored) else c.title
         val lastModel = stored.lastOrNull { it.modelName.isNotBlank() }?.modelName.orEmpty()
         val updated = c.copy(
             title = title,
@@ -1137,7 +1143,7 @@ class AppController(private val app: Context) {
                 attaching = false
                 result.onSuccess { doc ->
                     attachments = attachments.filter { it.name != doc.name } + doc
-                }.onFailure { toast(it.message ?: "读取失败") }
+                }.onFailure { toast(it.message ?: Str.get(R.string.read_failed)) }
             }
         }
     }
@@ -1170,17 +1176,17 @@ class AppController(private val app: Context) {
                 .map { (w, list) -> DocWord(w, list.sumOf { it.count }) }
                 .sortedWith(compareByDescending<DocWord> { it.count }.thenBy { it.word })
                 .take(80)
-            sb.append("【文件中的英文单词（按出现次数排序）】\n")
-            sb.append(if (merged.isEmpty()) "（没有英文单词）" else merged.joinToString("，") { "${it.word}×${it.count}" })
+            sb.append(Str.get(R.string.doc_words_header))
+            sb.append(if (merged.isEmpty()) Str.get(R.string.doc_no_words) else merged.joinToString("，") { "${it.word}×${it.count}" })
             sb.append("\n")
         }
 
         val per = (budget / attachments.size).coerceAtLeast(120)
         attachments.forEachIndexed { i, a ->
             val (body, dropped) = fitText(a.text, per)
-            sb.append("\n【文件${if (attachments.size > 1) " ${i + 1}" else ""}：${a.name}】\n")
+            sb.append(Str.get(R.string.doc_file_header, if (attachments.size > 1) " ${i + 1}" else "", a.name))
             sb.append("\"\"\"\n").append(body.trim()).append("\n\"\"\"\n")
-            if (dropped > 0) sb.append("（原文还有 $dropped 字没有读入）\n")
+            if (dropped > 0) sb.append(Str.get(R.string.doc_dropped, dropped))
         }
         return sb.toString().trim()
     }
@@ -1189,11 +1195,11 @@ class AppController(private val app: Context) {
         val typed = text.trim()
         if ((typed.isEmpty() && attachments.isEmpty()) || generating || loading) return
         if (!LlmEngine.isLoaded) {
-            toast("请先加载模型")
+            toast(Str.get(R.string.load_model_first))
             return
         }
         // A file with no question still deserves an answer: ask for a summary of it.
-        val body = typed.ifEmpty { "这份文件讲了什么？用中文概括要点。" }
+        val body = typed.ifEmpty { Str.get(R.string.doc_default_question) }
 
         // "详细一点" / "继续" / "举个例子" carry no new topic: searching them returns
         // dictionary pages for the instruction itself, which is pure noise.
@@ -1275,7 +1281,7 @@ class AppController(private val app: Context) {
                 split.finish()
                 main.post { finishReply(reply, null) }
             } catch (t: Throwable) {
-                main.post { finishReply(reply, t.message ?: "生成失败") }
+                main.post { finishReply(reply, t.message ?: Str.get(R.string.generate_failed)) }
             }
         }
     }
@@ -1294,7 +1300,7 @@ class AppController(private val app: Context) {
 
         main.post {
             reply.steps.clear()
-            reply.planTitle = if (useSearch) "查资料" else "深度思考"
+            reply.planTitle = if (useSearch) Str.get(R.string.plan_title_search) else Str.get(R.string.deep_think)
             reply.planOpen = true
             reply.thinking = true
             reply.thinkOpen = true
@@ -1318,15 +1324,15 @@ class AppController(private val app: Context) {
             }
 
             override fun onPlan(parts: List<String>, creativePlan: Boolean) {
-                val unit = if (creativePlan) "段" else "部分"
+                val unit = if (creativePlan) Str.get(R.string.unit_section) else Str.get(R.string.unit_part)
                 main.post {
                     reply.steps.clear()
                     reply.steps.add(
-                        PlanStep(if (creativePlan) "规划：全文分 ${parts.size} 段" else "规划：任务拆成 ${parts.size} 部分")
+                        PlanStep(if (creativePlan) Str.get(R.string.plan_steps_sections, parts.size) else Str.get(R.string.plan_steps_parts, parts.size))
                     )
                     reply.steps[0].status = 2
-                    parts.forEachIndexed { i, o -> reply.steps.add(PlanStep("第 ${i + 1} $unit · $o")) }
-                    reply.planTitle = "共 ${parts.size} $unit"
+                    parts.forEachIndexed { i, o -> reply.steps.add(PlanStep(Str.get(R.string.plan_step_item, i + 1, unit, o))) }
+                    reply.planTitle = Str.get(R.string.plan_count_simple, parts.size, unit)
                 }
             }
 
@@ -1367,8 +1373,8 @@ class AppController(private val app: Context) {
             } else if (!content.isBlank()) {
                 reply.content = content
             } else {
-                reply.content = "模型没有输出正文（推理模型有时会把预算全花在思考里）。" +
-                    "把「单次最大输出」调大，或把步数调到 3，然后重跑一次。"
+                reply.content = Str.get(R.string.empty_body_1) +
+                    Str.get(R.string.empty_body_2)
                 reply.failed = true
             }
             if (result != null && result.tokens > 0) reply.tokens = result.tokens
@@ -1376,7 +1382,7 @@ class AppController(private val app: Context) {
             reply.thinking = false
             reply.thinkOpen = false
             reply.thinkSeconds = sec
-            reply.planTitle = if (bigTaskCancelled) "已停止" else if (reply.planTitle.isBlank()) "" else "完成"
+            reply.planTitle = if (bigTaskCancelled) Str.get(R.string.state_stopped_plan) else if (reply.planTitle.isBlank()) "" else Str.get(R.string.state_done)
             reply.planSeconds = sec
             reply.planOpen = false
         }
@@ -1418,7 +1424,7 @@ class AppController(private val app: Context) {
 
     private fun snippetBlock(hits: List<SearchHit>, budget: Int): String {
         if (hits.isEmpty()) return ""
-        val sb = StringBuilder("\n\n【搜索资料】\n")
+        val sb = StringBuilder(Str.get(R.string.web_material_header))
         var left = budget
         hits.forEachIndexed { i, h ->
             val line = "[${i + 1}] ${h.title}\n${h.snippet}\n"
@@ -1447,10 +1453,9 @@ class AppController(private val app: Context) {
         }
         if (error != null) {
             reply.failed = true
-            if (reply.content.isBlank()) reply.content = "出错了：$error"
+            if (reply.content.isBlank()) reply.content = Str.get(R.string.error_prefix, error)
         } else if (reply.content.isBlank()) {
-            reply.content = "模型没有输出任何内容，通常是内存不够或上下文太大。\n" +
-                "试试把上下文降到 4096，或换小一点的模型再看一次。"
+            reply.content = Str.get(R.string.empty_output_1) + Str.get(R.string.empty_output_2)
             reply.failed = true
         }
         reply.thinking = false
@@ -1471,7 +1476,7 @@ class AppController(private val app: Context) {
             com.emrys.mikan.core.adb.AdbShell.connectAuto(app, 5_000)
         }
         if (!ExtremeMode.ready()) {
-            main.post { extremeStatus = "没有 shell 通道（无线调试未连接），已跳过" }
+            main.post { extremeStatus = Str.get(R.string.extreme_skipped) }
             return
         }
         val disable = prefs.extremeMethod == ExtremeMode.METHOD_DISABLE
@@ -1479,13 +1484,13 @@ class AppController(private val app: Context) {
             ExtremeMode.release(app, prefs.extremeOn, prefs.extremeOff, disable)
         }.getOrNull()
         if (freed == null) {
-            main.post { extremeStatus = "极限模式执行失败" }
+            main.post { extremeStatus = Str.get(R.string.extreme_failed) }
             return
         }
         if (disable) disabledThisRun = ExtremeMode.lastDisabled(app)
         main.post {
-            extremeStatus = "已停止 ${freed.stopped} 个应用" +
-                if (freed.freedMb > 0) "，可用内存 +${freed.freedMb}MB" else ""
+            extremeStatus = Str.get(R.string.extreme_stopped_apps, freed.stopped) +
+                if (freed.freedMb > 0) Str.get(R.string.extreme_freed_mem, freed.freedMb) else ""
         }
     }
 
@@ -1513,13 +1518,12 @@ class AppController(private val app: Context) {
             if (!searched) return payload
             // The web gave us nothing this time. Say so in the prompt so the model stops
             // half-answering from imaginary sources and just uses what it knows.
-            val note = "\n\n【联网检索结果】本次搜索没有取到可用资料。请直接依据你自己的知识回答，" +
-                "开头用一句话说明「未检索到相关资料，以下为模型自身知识」，不要编造来源，也不要标注编号。"
+            val note = Str.get(R.string.search_none_note) + Str.get(R.string.search_none_rule)
             val head = payload.first()
             return listOf(head.copy(content = head.content + note)) + payload.drop(1)
         }
         val block = StringBuilder()
-        block.append("\n\n【联网检索资料】以下内容刚刚从网页搜索得到，可能不完整或有误。\n")
+        block.append(Str.get(R.string.apiweb_material_note))
         var budget = 2400
         hits.forEachIndexed { i, h ->
             val line = "[${i + 1}] ${h.title}\n${h.snippet}\n"
@@ -1527,8 +1531,8 @@ class AppController(private val app: Context) {
             budget -= line.length
             block.append(line)
         }
-        block.append("\n回答要求：优先依据以上资料；用到的信息在句末标注来源编号，如 [1]。")
-        block.append("资料无法回答时直接说明不知道，不要凭印象编造。")
+        block.append(Str.get(R.string.apiweb_answer_rule))
+        block.append(Str.get(R.string.search_answer_rule))
         val head = payload.first()
         return listOf(head.copy(content = head.content + block.toString())) + payload.drop(1)
     }
@@ -1557,12 +1561,10 @@ class AppController(private val app: Context) {
         val out = ArrayList<ChatMessage>()
         var sys = (systemPrompt.trim() + styleSuffix()).trim()
         if (followUp) {
-            sys = (sys + "\n\n用户正在要求展开上一条回答：请讲得更细，补充原理、步骤或例子，" +
-                "不要重复开头的定义，不要重新介绍一遍已经说过的内容。").trim()
+            sys = (sys + Str.get(R.string.followup_rule_prefix) + Str.get(R.string.followup_rule)).trim()
         }
         if (lastUserExtra.isNotBlank()) {
-            sys = (sys + "\n\n用户上传了文件，内容以 \"\"\" 包起来放在问题前面。" +
-                "请只依据文件内容回答，引用原文时保持原样；文件里没有的信息就说没写。").trim()
+            sys = (sys + Str.get(R.string.doc_prompt_1) + Str.get(R.string.doc_prompt_2)).trim()
         }
         if (sys.isNotEmpty()) out.add(ChatMessage("system", sys))
 
@@ -1611,8 +1613,8 @@ class AppController(private val app: Context) {
     }
 
     private fun styleSuffix(): String = when (answerStyle) {
-        0 -> "\n\n回答尽量简短，一两句话讲清楚即可。"
-        2 -> "\n\n请详细展开：先给结论，再分点说明原因、步骤和注意点，必要时举例。"
+        0 -> Str.get(R.string.style_brief_prompt)
+        2 -> Str.get(R.string.style_detailed_prompt)
         else -> ""
     }
 
@@ -1625,6 +1627,12 @@ class AppController(private val app: Context) {
     )
 
     // -------------------------------------------------------------- settings
+
+    /** The caller recreates the activity on Android 12 and below; 13+ does it by itself. */
+    fun updateLang(tag: String) {
+        lang = tag
+        Lang.set(app, tag)
+    }
 
     fun updateTheme(mode: Int) {
         themeMode = mode
@@ -1708,7 +1716,7 @@ class AppController(private val app: Context) {
         prefs.extremeMode = v
         refreshShizuku()
         // Turning the feature on is the moment the user expects to be told how to get shell access.
-        if (v && !ExtremeMode.ready()) toast("先点「无线调试」完成配对和连接")
+        if (v && !ExtremeMode.ready()) toast(Str.get(R.string.adb_pair_first))
     }
 
     var adbAuto by mutableStateOf(prefs.adbAutoConnect)
@@ -1741,14 +1749,14 @@ class AppController(private val app: Context) {
                 val ok = probe.startsWith("mikan-ok")
                 main.post {
                     extremeShizuku = ok
-                    shizukuNote = if (ok) "无线调试已连接（" + com.emrys.mikan.core.adb.AdbShell.address() + "）"
-                    else "无线调试已连接，但命令没响应：" + com.emrys.mikan.core.adb.AdbShell.lastError
+                    shizukuNote = if (ok) Str.get(R.string.adb_connected_prefix) + com.emrys.mikan.core.adb.AdbShell.address() + "）"
+                    else Str.get(R.string.adb_no_response) + com.emrys.mikan.core.adb.AdbShell.lastError
                 }
                 return@Thread
             }
             main.post {
                 extremeShizuku = false
-                shizukuNote = "无线调试未连接：打开系统「无线调试」后点「一键配对」"
+                shizukuNote = Str.get(R.string.adb_disconnected_hint)
             }
         }.start()
     }
@@ -1769,7 +1777,7 @@ class AppController(private val app: Context) {
         if (android.os.Build.VERSION.SDK_INT >= 33 &&
             app.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
-            toast("先允许通知，配对码要在通知栏里输入")
+            toast(Str.get(R.string.adb_allow_notifications))
             runCatching {
                 app.startActivity(
                     Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
@@ -1780,9 +1788,9 @@ class AppController(private val app: Context) {
             return
         }
         adbPairing = true
-        adbMessage = "看通知栏"
+        adbMessage = Str.get(R.string.adb_see_notification)
         com.emrys.mikan.core.adb.AdbPairingService.start(app)
-        toast("配对端口找到后，在通知栏直接输入 6 位配对码")
+        toast(Str.get(R.string.adb_code_in_notification))
         watchPairing()
     }
 
@@ -1792,7 +1800,7 @@ class AppController(private val app: Context) {
                 if (com.emrys.mikan.core.adb.AdbShell.connected()) {
                     main.post {
                         adbPairing = false
-                        adbMessage = "已配对并连接"
+                        adbMessage = Str.get(R.string.adb_paired_connected)
                         refreshShizuku()
                     }
                     return@Thread
@@ -1815,12 +1823,12 @@ class AppController(private val app: Context) {
     /** One tap to (re)build the link; the port is looked up automatically. */
     fun adbConnectNow() {
         adbBusy = true
-        adbMessage = "正在连接…"
+        adbMessage = Str.get(R.string.adb_connecting)
         Thread {
             val err = com.emrys.mikan.core.adb.AdbShell.connectAuto(app, 8_000)
             main.post {
                 adbBusy = false
-                adbMessage = if (err.isBlank()) "已连接" else err
+                adbMessage = if (err.isBlank()) Str.get(R.string.adb_connected) else err
                 refreshShizuku()
             }
         }.start()
@@ -1830,18 +1838,18 @@ class AppController(private val app: Context) {
     fun adbConnect(addr: String) {
         val parts = com.emrys.mikan.core.adb.AdbShell.split(addr)
         if (parts == null) {
-            adbMessage = "地址要写成 IP:端口"
+            adbMessage = Str.get(R.string.adb_addr_hint)
             return
         }
         adbBusy = true
-        adbMessage = "正在连接…"
+        adbMessage = Str.get(R.string.adb_connecting)
         adbAddress = addr.trim()
         Thread {
             com.emrys.mikan.core.adb.AdbShell.saveAddress(app, addr)
             val err = com.emrys.mikan.core.adb.AdbShell.connect(app, addr)
             main.post {
                 adbBusy = false
-                adbMessage = if (err.isBlank()) "已连接" else "连接失败：$err"
+                adbMessage = if (err.isBlank()) Str.get(R.string.adb_connected) else Str.get(R.string.connect_failed, err)
                 refreshShizuku()
             }
         }.start()
@@ -1851,11 +1859,11 @@ class AppController(private val app: Context) {
     fun adbPairManual(port: String, code: String) {
         val p = port.filter { it.isDigit() }.toIntOrNull() ?: 0
         if (p <= 0 || code.filter { it.isDigit() }.length != 6) {
-            adbMessage = "端口和 6 位配对码都要填"
+            adbMessage = Str.get(R.string.adb_fill_both)
             return
         }
         adbBusy = true
-        adbMessage = "正在配对…"
+        adbMessage = Str.get(R.string.adb_pairing)
         Thread {
             val err = runCatching { com.emrys.mikan.core.adb.AdbShell.pair(app, "127.0.0.1", p, code.filter { it.isDigit() }) }
                 .exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName } ?: ""
@@ -1863,9 +1871,9 @@ class AppController(private val app: Context) {
             main.post {
                 adbBusy = false
                 adbMessage = when {
-                    err.isNotBlank() -> "配对失败：$err"
-                    connectError.isNotBlank() -> "配对成功，连接失败：$connectError"
-                    else -> "已配对并连接"
+                    err.isNotBlank() -> Str.get(R.string.pair_failed_fmt, err)
+                    connectError.isNotBlank() -> Str.get(R.string.pair_ok_connect_failed, connectError)
+                    else -> Str.get(R.string.adb_paired_connected)
                 }
                 refreshShizuku()
             }
@@ -1875,14 +1883,14 @@ class AppController(private val app: Context) {
     fun adbForget() {
         com.emrys.mikan.core.adb.AdbShell.forget(app)
         adbAddress = ""
-        adbMessage = "已断开，重新打开无线调试即可再次连接"
+        adbMessage = Str.get(R.string.adb_disconnected)
         refreshShizuku()
     }
 
     fun openWirelessDebugSettings() {
         runCatching {
             app.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }.onFailure { toast("打不开开发者选项") }
+        }.onFailure { toast(Str.get(R.string.dev_options_failed)) }
     }
 
     fun enterLockScreen() { lockScreen = true }
@@ -1969,13 +1977,13 @@ class AppController(private val app: Context) {
     fun updatePageReader(v: Int) {
         pageReader = v
         prefs.pageReader = v
-        toast(if (v == 1) "正文提取：Jina Reader" else "正文提取：本地解析")
+        toast(if (v == 1) Str.get(R.string.reader_jina_toast) else Str.get(R.string.reader_local_toast))
     }
 
     fun updateSearchEngine(v: Int) {
         searchEngine = v
         prefs.searchEngine = v
-        toast(if (v == 1) "搜索引擎：SearXNG" else "搜索引擎：Bing")
+        toast(if (v == 1) Str.get(R.string.engine_searxng_toast) else Str.get(R.string.engine_bing_toast))
     }
 
     fun updateSearxUrl(v: String) {
@@ -1993,7 +2001,7 @@ class AppController(private val app: Context) {
     fun updateAutoLoadModel(on: Boolean) {
         autoLoadModel = on
         prefs.autoLoadModel = on
-        toast(if (on) "下次启动会直接加载上次的模型" else "启动不再自动加载模型")
+        toast(if (on) Str.get(R.string.autoload_on_toast) else Str.get(R.string.autoload_off_toast))
     }
 
     fun updateStartNewChat(v: Boolean) {
@@ -2037,7 +2045,7 @@ class AppController(private val app: Context) {
 
     fun startApi() {
         if (LlmEngine.loadedPath == null) {
-            toast("请先加载模型")
+            toast(Str.get(R.string.load_model_first))
             return
         }
         ApiService.start(app)
@@ -2056,11 +2064,11 @@ class AppController(private val app: Context) {
     /** Copies last-crash.txt (written by the crash handler) for bug reports. */
     fun copyCrashLog() {
         val f = File(app.filesDir, "last-crash.txt")
-        val txt = if (f.exists()) f.readText() else "没有崩溃记录"
-        copy(txt, if (f.exists()) "已复制到剪贴板" else "没有崩溃记录")
+        val txt = if (f.exists()) f.readText() else Str.get(R.string.no_crash_log)
+        copy(txt, if (f.exists()) Str.get(R.string.copied_to_clipboard) else Str.get(R.string.no_crash_log))
     }
 
-    fun copy(text: String, label: String = "已复制") {
+    fun copy(text: String, label: String = Str.get(R.string.copied)) {
         val cm = app.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText("local-llm", text))
         toast(label)
@@ -2101,7 +2109,7 @@ class AppController(private val app: Context) {
      */
     fun openBatterySettings() {
         if (isBatteryUnrestricted()) {
-            toast("电池优化已关闭，后台不会被冻结")
+            toast(Str.get(R.string.battery_whitelisted))
             return
         }
         val direct = Intent(
@@ -2118,6 +2126,6 @@ class AppController(private val app: Context) {
             val ok = runCatching { app.startActivity(intent) }.isSuccess
             if (ok) return
         }
-        toast("这台设备没有可直接打开的电池设置页")
+        toast(Str.get(R.string.battery_page_missing))
     }
 }

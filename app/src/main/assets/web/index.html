@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0f14">
-<title>Mikan · 局域网对话</title>
+<title>Mikan · Chat</title>
 <style>
 :root{
   --bg:#0d1014; --bg2:#151a21; --side:#080b0f; --surface:#171c23; --line:#222a34; --line2:#2b3644;
@@ -260,17 +260,17 @@ input,textarea,select{font:inherit;color:inherit}
     <div class="side-head">
       <div class="brand"><div class="logo"></div><span>Mikan</span></div>
     </div>
-    <button class="newbtn" id="newChat"><span class="plus">＋</span>新对话</button>
+    <button class="newbtn" id="newChat"><span class="plus">＋</span><span data-i18n="new_chat"></span></button>
     <div class="sessions" id="sessions"></div>
     <div id="devWrap" style="display:none;flex:1;min-height:0;flex-direction:column">
-      <div class="shead">本地记录<button class="rf" id="devRefresh">刷新</button></div>
+      <div class="shead"><span data-i18n="local_records"></span><button class="rf" id="devRefresh" data-i18n="refresh"></button></div>
       <div class="sessions" id="devList"></div>
     </div>
     <div class="side-foot">
-      <button class="ghost" id="devBtn">本地记录</button>
-      <button class="ghost" id="openSettings">接口设置</button>
-      <button class="ghost" id="themeBtn">主题</button>
-      <a class="ghost" href="/docs" target="_blank" style="text-decoration:none">API 文档</a>
+      <button class="ghost" id="devBtn" data-i18n="local_records"></button>
+      <button class="ghost" id="openSettings" data-i18n="api_settings"></button>
+      <button class="ghost" id="themeBtn" data-i18n="theme"></button>
+      <a class="ghost" href="/docs" target="_blank" style="text-decoration:none" data-i18n="api_docs"></a>
     </div>
   </aside>
 
@@ -280,10 +280,10 @@ input,textarea,select{font:inherit;color:inherit}
     <div class="top">
       <button class="menu" id="menu">☰</button>
       <div class="who">
-        <button class="modelbtn" id="modelBtn" title="切换本地已安装的模型">
-          <b id="modelName">连接中…</b><span class="car">▾</span>
+        <button class="modelbtn" id="modelBtn" title="" data-i18n-title="switch_model_title">
+          <b id="modelName"></b><span class="car">▾</span>
         </button>
-        <i><span class="dot" id="statusDot"></span><span id="statusText">正在检查服务</span></i>
+        <i><span class="dot" id="statusDot"></span><span id="statusText" data-i18n="checking"></span></i>
       </div>
       <div class="modmenu" id="modmenu"></div>
     </div>
@@ -294,35 +294,32 @@ input,textarea,select{font:inherit;color:inherit}
 
     <div class="composer">
       <div class="box">
-        <textarea id="input" rows="1" placeholder="给 Mikan 发送消息…（Enter 发送，Shift+Enter 换行）"></textarea>
+        <textarea id="input" rows="1" placeholder="" data-i18n-ph="input_ph"></textarea>
         <div class="box-bar">
-          <button class="web" id="webBtn">联网</button>
-          <button class="web" id="deepBtn">深度思考</button>
-          <select class="web sel" id="deepSteps" title="深度思考步数">
-            <option value="3">3 步</option><option value="4" selected>4 步</option>
-            <option value="5">5 步</option><option value="6">6 步</option>
-          </select>
+          <button class="web" id="webBtn" data-i18n="web"></button>
+          <button class="web" id="deepBtn" data-i18n="deep_think"></button>
+          <select class="web sel" id="deepSteps" title="" data-i18n-title="deep_steps_title"></select>
           <button id="send">↑</button>
         </div>
       </div>
-      <div class="hint">内容由本地模型生成，不经过任何服务器 · <span id="webTip">只靠模型自己的知识</span></div>
+      <div class="hint"><span data-i18n="hint_local"></span><span id="webTip" data-i18n="tip_knowledge"></span></div>
     </div>
   </main>
 </div>
 
 <div class="mask" id="mask">
   <div class="dialog">
-    <h3>接口设置</h3>
-    <p>如果本地端设置了接口口令，在这里填上，保存在本浏览器里。</p>
-    <input class="field" id="tokenInput" placeholder="接口口令（可留空）" autocomplete="off">
+    <h3 data-i18n="api_settings"></h3>
+    <p data-i18n="mask_desc"></p>
+    <input class="field" id="tokenInput" placeholder="" autocomplete="off" data-i18n-ph="token_ph">
     <div class="seg" id="themeSeg">
-      <button data-t="auto">跟随系统</button>
-      <button data-t="dark">深色</button>
-      <button data-t="light">浅色</button>
+      <button data-t="auto" data-i18n="follow_system"></button>
+      <button data-t="dark" data-i18n="dark"></button>
+      <button data-t="light" data-i18n="light"></button>
     </div>
     <div class="row">
-      <button class="btn" id="closeMask">关闭</button>
-      <button class="btn primary" id="saveSettings">保存</button>
+      <button class="btn" id="closeMask" data-i18n="close"></button>
+      <button class="btn primary" id="saveSettings" data-i18n="save"></button>
     </div>
   </div>
 </div>
@@ -335,6 +332,59 @@ input,textarea,select{font:inherit;color:inherit}
   var LS_CUR  = "mikan.current.v1";
   var LS_TOK  = "mikan.token.v1";
   var LS_THEME= "mikan.theme.v1";
+
+  var LANG = (/^zh/i.test(navigator.language || "")) ? "zh" : "en";
+  var I18N = {
+    zh: {
+      new_chat:"新对话", local_records:"本地记录", refresh:"刷新", api_settings:"接口设置",
+      theme:"主题", api_docs:"API 文档", switch_model_title:"切换本地已安装的模型",
+      connecting:"连接中…", checking:"正在检查服务",
+      input_ph:"给 Mikan 发送消息…（Enter 发送，Shift+Enter 换行）",
+      web:"联网", deep_think:"深度思考", deep_steps_title:"深度思考步数", step:"步",
+      group_today:"今天", group_yesterday:"昨天", group_week:"7 天内", group_month:"30 天内", group_earlier:"更早",
+      hint_local:"内容由本地模型生成，不经过任何服务器 · ", tip_knowledge:"只靠模型自己的知识",
+      mask_desc:"如果本地端设置了接口口令，在这里填上，保存在本浏览器里。",
+      token_ph:"接口口令（可留空）", follow_system:"跟随系统", dark:"深色", light:"浅色",
+      close:"关闭", save:"保存", delete:"删除", copy:"复制", local_model:"本地模型",
+      thinking:"思考中…", think_done:"思考过程", regenerate:"重新生成", sources:"参考来源",
+      installed_models:"本地已安装模型", no_models:"还没有安装任何模型", in_use:"使用中",
+      loading_model:"正在加载 ", switching:"切换模型中，权重读取需要几秒", load_failed:"加载失败",
+      switched:"已切换到 ", switch_failed:"切换失败：", service_ok:"服务正常 · ", service_down:"无法连接服务",
+      need_token:"需要接口口令，点左下角设置", req_failed:"请求失败", error_generic:"出错了：",
+      stopped:"已停止", no_output:"没有输出", local_model_speed:"本地模型 · ", reading:"读取中…",
+      no_local_records:"本地还没有记录", unnamed:"未命名", count_items:"条",
+      read_failed:"读取失败，检查接口口令", copied:"已复制",
+      search_tip:"先搜索网页，再让模型读着回答", welcome_title:"我是 Mikan", page_title:"Mikan · 局域网对话",
+      welcome_desc:"当前模型 <b>__M__</b>，跑在这台设备的局域网里。能写代码、写文案、翻译、总结，也能读你贴的长文，对话不会上传到任何服务器。",
+      chips:["用三句话解释什么是模型量化","帮我写一条请假短信，语气正式","把这句话翻译成英文：今天天气很好"],
+      speed_suffix:" 字/秒"
+    },
+    en: {
+      new_chat:"New chat", local_records:"Local records", refresh:"Refresh", api_settings:"API settings",
+      theme:"Theme", api_docs:"API docs", switch_model_title:"Switch installed model",
+      connecting:"Connecting…", checking:"Checking service",
+      input_ph:"Message Mikan… (Enter to send, Shift+Enter for newline)",
+      web:"Web", deep_think:"Deep think", deep_steps_title:"Deep-think steps", step:"steps",
+      group_today:"Today", group_yesterday:"Yesterday", group_week:"Last 7 days", group_month:"Last 30 days", group_earlier:"Earlier",
+      hint_local:"Generated by the local model, no server involved · ", tip_knowledge:"Model's own knowledge",
+      mask_desc:"If a passphrase is set on the device, enter it here; it is saved in this browser.",
+      token_ph:"API passphrase (leave empty)", follow_system:"System", dark:"Dark", light:"Light",
+      close:"Close", save:"Save", delete:"Delete", copy:"Copy", local_model:"Local model",
+      thinking:"Thinking…", think_done:"Thought process", regenerate:"Regenerate", sources:"Sources",
+      installed_models:"Installed models", no_models:"No models installed yet", in_use:"In use",
+      loading_model:"Loading ", switching:"Switching model; weights load in a few seconds", load_failed:"Load failed",
+      switched:"Switched to ", switch_failed:"Switch failed: ", service_ok:"Service OK · ", service_down:"Cannot reach service",
+      need_token:"Passphrase required; open settings at bottom left", req_failed:"Request failed", error_generic:"Error: ",
+      stopped:"Stopped", no_output:"No output", local_model_speed:"Local model · ", reading:"Reading…",
+      no_local_records:"No local records yet", unnamed:"Untitled", count_items:"entries",
+      read_failed:"Read failed; check the passphrase", copied:"Copied",
+      search_tip:"Search the web first, then read the answer", welcome_title:"I'm Mikan", page_title:"Mikan · Local chat",
+      welcome_desc:"Current model <b>__M__</b>, running on this device over the LAN. It can write code and drafts, translate and summarize, and read long texts you paste; conversations are never uploaded to any server.",
+      chips:["Explain model quantization in three sentences","Write a formal leave-message SMS","Translate to English: The weather is nice today"],
+      speed_suffix:" tok/s"
+    }
+  };
+  function t(k){ var v = I18N[LANG][k]; return (v !== undefined ? v : I18N.en[k]) || k; }
 
   var $ = function(id){ return document.getElementById(id); };
   var thread = $("thread"), scroller = $("scroll"), input = $("input"), sendBtn = $("send");
@@ -365,7 +415,7 @@ input,textarea,select{font:inherit;color:inherit}
   }
   function cur(){ return sessions.filter(function(s){ return s.id === curId; })[0]; }
   function newSession(){
-    var s = { id: "s" + Date.now() + Math.random().toString(36).slice(2,6), title: "新对话",
+    var s = { id: "s" + Date.now() + Math.random().toString(36).slice(2,6), title: t("new_chat"),
               updated: Date.now(), msgs: [] };
     sessions.unshift(s); curId = s.id; saveSessions(); renderSessions(); renderThread();
     input.focus();
@@ -388,7 +438,7 @@ input,textarea,select{font:inherit;color:inherit}
   }
   function codeBlock(lang, code){
     return '<div class="code"><div class="code-head"><span>'+esc(lang||"code")+
-      '</span><button class="cp">复制</button></div><pre><code>'+esc(code)+"</code></pre></div>";
+      '</span><button class="cp">'+t("copy")+'</button></div><pre><code>'+esc(code)+"</code></pre></div>";
   }
   function md(src){
     var lines = String(src).replace(/\r\n/g,"\n").split("\n");
@@ -429,15 +479,15 @@ input,textarea,select{font:inherit;color:inherit}
 
   /* ---------------- rendering ---------------- */
   function groupLabel(ts){
-    if(!ts) return "更早";
+    if(!ts) return t("group_earlier");
     var now = new Date(), d = new Date(ts);
     var day0 = function(x){ return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
     var n = Math.round((day0(now) - day0(d)) / 86400000);
-    if(n <= 0) return "今天";
-    if(n === 1) return "昨天";
-    if(n < 8) return "7 天内";
-    if(n < 31) return "30 天内";
-    return "更早";
+    if(n <= 0) return t("group_today");
+    if(n === 1) return t("group_yesterday");
+    if(n < 8) return t("group_week");
+    if(n < 31) return t("group_month");
+    return t("group_earlier");
   }
 
   function renderSessions(){
@@ -456,9 +506,9 @@ input,textarea,select{font:inherit;color:inherit}
       var el = document.createElement("div");
       el.className = "sess" + (s.id === curId ? " active" : "");
       var t = document.createElement("span");
-      t.textContent = s.title || "新对话";
+      t.textContent = s.title || t("new_chat");
       var d = document.createElement("button");
-      d.className = "del"; d.textContent = "×"; d.title = "删除";
+      d.className = "del"; d.textContent = "×"; d.title = t("delete");
       d.onclick = function(ev){
         ev.stopPropagation();
         sessions = sessions.filter(function(x){ return x.id !== s.id; });
@@ -472,10 +522,11 @@ input,textarea,select{font:inherit;color:inherit}
   }
 
   function welcome(){
-    return '<div class="welcome"><div class="big"></div><h1>我是 Mikan</h1>'+
-      '<p>当前模型 <b>'+esc(modelName)+'</b>，跑在这台设备的局域网里。能写代码、写文案、翻译、总结，也能读你贴的长文，对话不会上传到任何服务器。</p>'+
+    var desc = t("welcome_desc").replace("__M__", esc(modelName));
+    return '<div class="welcome"><div class="big"></div><h1>'+t("welcome_title")+'</h1>'+
+      '<p>'+desc+'</p>'+
       '<div class="chips">'+
-      ["用三句话解释什么是模型量化","帮我写一条请假短信，语气正式","把这句话翻译成英文：今天天气很好"]
+      t("chips")
         .map(function(s){ return '<button class="chip" data-q="'+esc(s)+'">'+esc(s)+'</button>'; }).join("")+
       '</div></div>';
   }
@@ -497,11 +548,11 @@ input,textarea,select{font:inherit;color:inherit}
     body.className = "body";
     var role = document.createElement("div");
     role.className = "role";
-    role.textContent = "本地模型";
+    role.textContent = t("local_model");
     if(m.reasoning){
       var th = document.createElement("div");
       th.className = "think-h";
-      th.textContent = m.streaming ? "思考中…" : "思考过程";
+      th.textContent = m.streaming ? t("thinking") : t("think_done");
       var tb = document.createElement("div");
       tb.className = "think";
       tb.textContent = m.reasoning;
@@ -518,12 +569,12 @@ input,textarea,select{font:inherit;color:inherit}
     var acts = document.createElement("div");
     acts.className = "actions";
     var cp = document.createElement("button");
-    cp.textContent = "复制";
+    cp.textContent = t("copy");
     cp.onclick = function(){ copy(m.content || ""); };
     acts.appendChild(cp);
     if(!m.streaming){
       var rg = document.createElement("button");
-      rg.textContent = "重新生成";
+      rg.textContent = t("regenerate");
       rg.onclick = function(){ regenerate(); };
       acts.appendChild(rg);
     }
@@ -534,7 +585,7 @@ input,textarea,select{font:inherit;color:inherit}
       src.className = "sources";
       var sh = document.createElement("div");
       sh.className = "src-h";
-      sh.textContent = "参考来源 " + m.sources.length;
+      sh.textContent = t("sources") + " " + m.sources.length;
       src.appendChild(sh);
       m.sources.forEach(function(x, i){
         var a = document.createElement("a");
@@ -567,7 +618,7 @@ input,textarea,select{font:inherit;color:inherit}
     var tb = last.querySelector(".think");
     if(tb && m.reasoning){ tb.textContent = m.reasoning; }
     var th = last.querySelector(".think-h");
-    if(th && m.reasoning) th.textContent = m.streaming ? "思考中…" : "思考过程";
+    if(th && m.reasoning) th.textContent = m.streaming ? t("thinking") : t("think_done");
     var mdEl = last.querySelector(".md");
     if(!mdEl) return;
     mdEl.innerHTML = md(m.content || "");
@@ -601,9 +652,9 @@ input,textarea,select{font:inherit;color:inherit}
 
   function renderModels(){
     var box = $("modmenu");
-    box.innerHTML = '<div class="mh">本地已安装模型</div>';
+    box.innerHTML = '<div class="mh">'+t("installed_models")+'</div>';
     if(!models.length){
-      box.innerHTML += '<div class="mrow"><span class="nm" style="color:var(--dim)">还没有安装任何模型</span></div>';
+      box.innerHTML += '<div class="mrow"><span class="nm" style="color:var(--dim)">'+t("no_models")+'</span></div>';
       return;
     }
     models.forEach(function(md){
@@ -618,7 +669,7 @@ input,textarea,select{font:inherit;color:inherit}
       row.appendChild(nm); row.appendChild(sz);
       if(md.loaded){
         var tk = document.createElement("span");
-        tk.className = "tick"; tk.textContent = "使用中";
+        tk.className = "tick"; tk.textContent = t("in_use");
         row.appendChild(tk);
       }
       row.onclick = function(){
@@ -632,21 +683,21 @@ input,textarea,select{font:inherit;color:inherit}
   function switchModel(id, label){
     if(switching || busy) return;
     switching = true;
-    $("modelName").textContent = "正在加载 " + label + "…";
-    $("statusText").textContent = "切换模型中，权重读取需要几秒";
+    $("modelName").textContent = t("loading_model") + label + "…";
+    $("statusText").textContent = t("switching");
     fetch("/v1/models/load", {
       method: "POST", headers: headers(), body: JSON.stringify({ id: id })
     }).then(function(r){
       return r.json().then(function(d){ return { ok: r.ok, d: d }; });
     }).then(function(o){
-      if(!o.ok) throw new Error((o.d && o.d.error && o.d.error.message) || "加载失败");
+      if(!o.ok) throw new Error((o.d && o.d.error && o.d.error.message) || t("load_failed"));
       switching = false;
-      $("statusText").textContent = "已切换到 " + (o.d.label || o.d.id);
+      $("statusText").textContent = t("switched") + (o.d.label || o.d.id);
       ping();
     }).catch(function(e){
       switching = false;
       $("modelName").textContent = modelName;
-      $("statusText").textContent = "切换失败：" + e.message;
+      $("statusText").textContent = t("switch_failed") + e.message;
     });
   }
 
@@ -665,17 +716,17 @@ input,textarea,select{font:inherit;color:inherit}
       }
       if(!switching) $("modelName").textContent = modelName;
       $("statusDot").className = "dot";
-      $("statusText").textContent = "服务正常 · " + location.host;
+      $("statusText").textContent = t("service_ok") + location.host;
       renderModels();
     }).catch(function(){
       $("statusDot").className = "dot off";
-      $("statusText").textContent = "无法连接服务";
+      $("statusText").textContent = t("service_down");
     });
   }
 
   function needToken(){
     $("statusDot").className = "dot off";
-    $("statusText").textContent = "需要接口口令，点左下角设置";
+    $("statusText").textContent = t("need_token");
     openSettings();
   }
 
@@ -751,7 +802,7 @@ input,textarea,select{font:inherit;color:inherit}
       finish(null, started);
     }).catch(function(e){
       if(e && e.name === "AbortError"){ finish(null, started, true); }
-      else { finish(e && e.message ? e.message : "请求失败", started); }
+      else { finish(e && e.message ? e.message : t("req_failed"), started); }
     });
   }
 
@@ -760,15 +811,15 @@ input,textarea,select{font:inherit;color:inherit}
     var last = s.msgs[s.msgs.length - 1];
     if(last) {
       last.streaming = false;
-      if(err && !last.content) last.content = "出错了：" + err;
-      if(!err && !last.content) last.content = aborted ? "（已停止）" : "（没有输出）";
+      if(err && !last.content) last.content = t("error_generic") + err;
+      if(!err && !last.content) last.content = aborted ? "(" + t("stopped") + ")" : "(" + t("no_output") + ")";
     }
     var secs = (Date.now() - started) / 1000;
     busy = false; setBusy(false); aborter = null;
     if(last && last.content && secs > 0.5){
       var cps = Math.round(last.content.length / secs);
       var roleEl = thread.querySelector(".msg:last-child .role");
-      if(roleEl) roleEl.textContent = "本地模型 · " + cps + " 字/秒";
+      if(roleEl) roleEl.textContent = t("local_model_speed") + cps + t("speed_suffix");
     }
     renderThread();
     s.updated = Date.now();
@@ -828,28 +879,28 @@ input,textarea,select{font:inherit;color:inherit}
     devShown = true;
     $("sessions").style.display = "none";
     devWrap.style.display = "flex";
-    devList.innerHTML = '<div class="sess" style="color:var(--dim)">读取中…</div>';
+    devList.innerHTML = '<div class="sess" style="color:var(--dim)">'+t("reading")+'</div>';
     fetch("/v1/conversations", { headers: headers() }).then(function(r){ return r.json(); }).then(function(d){
       var list = (d && d.data) ? d.data : [];
       devList.innerHTML = "";
       if(!list.length){
-        devList.innerHTML = '<div class="sess" style="color:var(--dim)">本地还没有记录</div>';
+        devList.innerHTML = '<div class="sess" style="color:var(--dim)">'+t("no_local_records")+'</div>';
         return;
       }
       list.forEach(function(c){
         var el = document.createElement("div");
         el.className = "sess";
-        var t = document.createElement("span");
-        t.textContent = c.title || "未命名";
+        var sp = document.createElement("span");
+        sp.textContent = c.title || t("unnamed");
         var n = document.createElement("span");
         n.style.cssText = "flex:0 0 auto;font-size:11px;color:var(--dim)";
-        n.textContent = (c.messages || 0) + " 条";
-        el.appendChild(t); el.appendChild(n);
+        n.textContent = (c.messages || 0) + " " + t("count_items");
+        el.appendChild(sp); el.appendChild(n);
         el.onclick = function(){ openDev(c.id); };
         devList.appendChild(el);
       });
     }).catch(function(){
-      devList.innerHTML = '<div class="sess" style="color:var(--dim)">读取失败，检查接口口令</div>';
+      devList.innerHTML = '<div class="sess" style="color:var(--dim)">'+t("read_failed")+'</div>';
     });
   }
   function openDev(id){
@@ -860,7 +911,7 @@ input,textarea,select{font:inherit;color:inherit}
           return { role: m.role, content: m.content || "", reasoning: m.reasoning || "" };
         }).filter(function(m){ return m.content; });
         if(!msgs.length) return;
-        var sess = { id: "d" + id, title: d.title || "本地记录", updated: Date.now(), msgs: msgs, convId: id };
+        var sess = { id: "d" + id, title: d.title || t("local_records"), updated: Date.now(), msgs: msgs, convId: id };
         sessions.unshift(sess); curId = sess.id; saveSessions();
         closeDev(); renderSessions(); renderThread(); closeSide();
       }).catch(function(){});
@@ -873,11 +924,11 @@ input,textarea,select{font:inherit;color:inherit}
   });
 
   thread.addEventListener("click", function(e){
-    var t = e.target;
-    if(t && t.classList && t.classList.contains("cp")){
-      var box = t.closest(".code");
-      if(box){ copy(box.querySelector("code").textContent); t.textContent = "已复制";
-        setTimeout(function(){ t.textContent = "复制"; }, 1200); }
+    var el = e.target;
+    if(el && el.classList && el.classList.contains("cp")){
+      var box = el.closest(".code");
+      if(box){ copy(box.querySelector("code").textContent); el.textContent = t("copied");
+        setTimeout(function(){ el.textContent = t("copy"); }, 1200); }
     }
   });
 
@@ -905,11 +956,35 @@ input,textarea,select{font:inherit;color:inherit}
     });
   }
 
+  function applyI18n(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function(el){
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-ph]"), function(el){
+      el.placeholder = t(el.getAttribute("data-i18n-ph"));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-title]"), function(el){
+      el.title = t(el.getAttribute("data-i18n-title"));
+    });
+    var sel = $("deepSteps");
+    if(sel){
+      sel.innerHTML = "";
+      [3,4,5,6].forEach(function(n){
+        var o = document.createElement("option");
+        o.value = String(n); o.textContent = n + " " + t("step");
+        sel.appendChild(o);
+      });
+      sel.value = String(deepSteps);
+    }
+    $("modelName").textContent = t("connecting");
+    document.title = t("page_title");
+  }
+
   var webOn = localStorage.getItem("webOn") === "1";
   var webBtn = $("webBtn"), webTip = $("webTip");
   function paintWeb(){
     webBtn.className = webOn ? "web on" : "web";
-    webTip.textContent = webOn ? "先搜索网页，再让模型读着回答" : "只靠模型自己的知识";
+    webTip.textContent = webOn ? t("search_tip") : t("tip_knowledge");
   }
   webBtn.onclick = function(){
     webOn = !webOn;
@@ -956,6 +1031,7 @@ input,textarea,select{font:inherit;color:inherit}
   /* ---------------- boot ---------------- */
   loadSessions();
   applyTheme(localStorage.getItem(LS_THEME) || "auto");
+  applyI18n();
   renderSessions();
   renderThread();
   ping();

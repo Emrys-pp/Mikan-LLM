@@ -1,5 +1,9 @@
 package com.emrys.mikan.core
 
+import com.emrys.mikan.Str
+
+import com.emrys.mikan.R
+
 /**
  * Offline speech recognition via whisper.cpp (built as a separate libvoice.so, because
  * whisper.cpp vendors its own ggml that cannot share a CMake project with llama.cpp's copy).
@@ -21,11 +25,11 @@ object VoiceEngine {
     /** null when ready, otherwise a readable error. Cached: reloading is only for a new file. */
     @Synchronized
     fun load(path: String): String? {
-        if (!libReady) return "语音库未加载"
+        if (!libReady) return Str.get(R.string.err_voice_lib)
         if (handle != 0L && loadedPath == path) return null
         releaseLocked()
         val h = runCatching { nativeInit(path) }.getOrDefault(0L)
-        if (h == 0L) return "模型加载失败（文件可能不完整）"
+        if (h == 0L) return Str.get(R.string.err_voice_model)
         handle = h
         loadedPath = path
         return null

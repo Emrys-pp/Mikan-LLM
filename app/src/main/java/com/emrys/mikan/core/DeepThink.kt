@@ -1,5 +1,9 @@
 package com.emrys.mikan.core
 
+import com.emrys.mikan.Str
+
+import com.emrys.mikan.R
+
 /**
  * The deep-think pipeline, shared by the app UI and the LAN API.
  *
@@ -55,7 +59,7 @@ object DeepThink {
         val k = (steps - 1).coerceIn(1, 5)
         var used = 0
 
-        sink.onPhase(if (creative) "分段" else "拆分")
+        sink.onPhase(if (creative) Str.get(R.string.plan_phase_creative) else Str.get(R.string.plan_phase_task))
         val planRaw = ask(
             outlinePrompt(k, creative), question,
             GenParams(maxTokens = 60 * k, temperature = 0.5f, topP = 0.9f, topK = 40, repeatPenalty = 1.05f),
@@ -71,7 +75,7 @@ object DeepThink {
         if (outlines.isEmpty()) return Result("", 0, 0)
 
         val parts = outlines.size
-        val unit = if (creative) "段" else "部分"
+        val unit = if (creative) Str.get(R.string.unit_section) else Str.get(R.string.unit_part)
         sink.onPlan(outlines, creative)
         sink.onStep(0, 2)
 
@@ -86,18 +90,19 @@ object DeepThink {
         outlines.forEachIndexed { i, outline ->
             if (Stopped.get()) return@forEachIndexed
             sink.onStep(i + 1, 1)
-            sink.onPhase(if (creative) "写第 ${i + 1}/$parts 段" else "做第 ${i + 1}/$parts 部分")
+            sink.onPhase(if (creative) Str.get(R.string.plan_phase_write_section, i + 1, parts)
+                    else Str.get(R.string.plan_phase_do_part, i + 1, parts))
 
             val tail = tailOf(done.joinToString("\n\n") { it.second }, 700)
             val prefix = if (creative) done.joinToString("\n\n") { it.second } else assemble(done)
             val askText = buildString {
-                append("任务：").append(question).append("\n\n")
-                append("共 $parts $unit：\n").append(outlineText).append('\n')
+                append(Str.get(R.string.plan_task)).append(question).append("\n\n")
+                append(Str.get(R.string.plan_total_parts, parts, unit)).append(outlineText).append('\n')
                 if (tail.isNotBlank()) {
-                    append("前面已经写到这里（只用来衔接，不要重写）：\n").append(tail).append("\n\n")
+                    append(Str.get(R.string.plan_tail_hint)).append(tail).append("\n\n")
                 }
                 if (snippets.isNotBlank()) append(snippets).append("\n\n")
-                append("现在只写第 ").append(i + 1).append(' ').append(unit).append("：").append(outline)
+                append(Str.get(R.string.plan_now_write, i + 1, unit, outline))
             }
             val body = ask(
                 partPrompt(i + 1, parts, budget, creative), askText,
@@ -140,7 +145,7 @@ object DeepThink {
         // A thinking model spent the whole budget inside the reasoning block: ask again plainly.
         sink.onReasoning("\n\n")
         return askOnce(
-            system + "这一次直接写出正文：不要输出思考过程，不要写括号里的说明，不要复述要求。",
+            system + Str.get(R.string.plan_write_direct),
             user,
             params.copy(maxTokens = (params.maxTokens * 3 / 2).coerceAtMost(1600), temperature = 0.82f),
             sink, onBody
@@ -184,19 +189,15 @@ object DeepThink {
         done.mapIndexed { i, (title, text) -> "**${i + 1}. $title**\n\n$text" }.joinToString("\n\n")
 
     private fun outlinePrompt(k: Int, creative: Boolean): String {
-        val what = if (creative) {
-            "把用户要写的东西分成正好 $k 段，按顺序拼起来就是完整作品"
-        } else {
-            "把用户的任务拆成正好 $k 个部分，按顺序拼起来就是完整答案"
-        }
-        return "$what。每行写一个部分，说清这一部分具体要产出什么内容（不超过 20 个字），各部分不要重复。" +
-            "只要这几行，不要编号，不要解释，不要向用户提问。"
+        val what = if (creative) Str.get(R.string.plan_outline_creative, k)
+            else Str.get(R.string.plan_outline_task, k)
+        return Str.get(R.string.plan_outline_rules_fmt, what)
     }
 
     private fun partPrompt(index: Int, total: Int, budget: Int, creative: Boolean): String {
-        val tone = if (creative) "直接叙事，" else ""
-        return "你在做第 $index 部分，共 $total 部分。只写这一部分的正文，约 ${(budget * 1.2f).toInt()} 字。${tone}" +
-            "不要标题、不要编号、不要写「第几部分」这类字样、不要解释、不要总结全文、不要重写其他部分已经写过的内容。"
+        val tone = if (creative) Str.get(R.string.plan_tone_creative) else ""
+        return Str.get(R.string.plan_part_prompt, index, total, (budget * 1.2f).toInt(), tone) +
+            Str.get(R.string.plan_part_rules)
     }
 
     private fun parseOutlines(raw: String): List<String> = raw.lines()
@@ -212,11 +213,11 @@ object DeepThink {
         .take(5)
 
     private fun defaultOutlines(): List<String> = listOf(
-        "开篇：交代主角、处境，和眼下想要的东西",
-        "铺垫：埋一个后面才用得上的伏笔",
-        "展开：遇上阻碍，冲突一点点升级",
-        "转折：出现意外，主角被迫改变做法",
-        "收束：冲突解决，留一句有余味的话"
+        Str.get(R.string.outline_1),
+        Str.get(R.string.outline_2),
+        Str.get(R.string.outline_3),
+        Str.get(R.string.outline_4),
+        Str.get(R.string.outline_5)
     )
 
     /** Drops a leading "第一段" / "第 2 部分" line the model likes to add on its own. */

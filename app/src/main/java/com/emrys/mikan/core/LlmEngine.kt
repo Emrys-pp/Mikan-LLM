@@ -1,5 +1,9 @@
 package com.emrys.mikan.core
 
+import com.emrys.mikan.Str
+
+import com.emrys.mikan.R
+
 import java.util.concurrent.atomic.AtomicBoolean
 
 data class ChatMessage(val role: String, val content: String)
@@ -102,7 +106,7 @@ object LlmEngine {
         params: GenParams,
         onToken: ((String) -> Unit)? = null
     ): String {
-        check(loadedPath != null) { "模型尚未加载" }
+        check(loadedPath != null) { Str.get(R.string.err_model_not_loaded) }
         val roles = messages.map { it.role }.toTypedArray()
         val contents = messages.map { it.content }.toTypedArray()
 

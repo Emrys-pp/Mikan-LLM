@@ -10,8 +10,21 @@
   <img src="https://img.shields.io/badge/Android-10%2B%20arm64-3ddc84" alt="Platform">
 </p>
 
+<p align="center">
+  <a href="./README.md">简体中文</a> ·
+  <a href="./docs/README.zh-Hant.md">繁體中文</a> ·
+  <a href="./docs/README.en.md">English</a> ·
+  <a href="./docs/README.ja.md">日本語</a> ·
+  <a href="./docs/README.de.md">Deutsch</a> ·
+  <a href="./docs/README.fr.md">Français</a> ·
+  <a href="./docs/README.es.md">Español</a> ·
+  <a href="./docs/README.ru.md">Русский</a>
+</p>
+
 在 Android 设备上离线跑 GGUF 大模型：应用内对话 + 局域网 OpenAI 兼容 API + 浏览器网页对话。
 推理全部在设备本地完成，不联网、不上传任何内容。
+
+> **维护说明**：作者正在备战 2027 年高考，项目更新可能会变慢，甚至阶段性停滞，敬请谅解。
 
 - 引擎：[llama.cpp](https://github.com/ggml-org/llama.cpp)（MIT），JNI 直连，无 Python、无 Termux
 - 界面：Kotlin + Jetpack Compose + Material 3，针对平板做了双栏 / 侧边导航适配
@@ -38,13 +51,14 @@
 | 参数 | 上下文长度、线程数、温度、top-p、top-k、重复惩罚、最大输出、系统提示词、回答风格（简洁/标准/详细） |
 | 语音输入 | 设置里总开关（默认关，关掉连语音库都不加载）。开启后按住麦克风说话、松手出字、上滑取消；系统识别（联网）优先，断网自动切本地 whisper.cpp。语言自动检测，中英混说不硬转中文 |
 | 界面 | 跟随系统 / 浅色 / 深色；手机底部导航，平板侧边导航，超宽屏常驻会话列表 |
+| 多语言 | 跟随系统 / 简体中文 / 繁體中文（臺灣 · 香港 · 澳門）/ English / 日本語 / Deutsch / Français / Español / Русский，设置页可切换 |
 | GPU 加速 | 适配中。目前推理全部跑在 CPU 上（armv8.2 dotprod + fp16）；Vulkan 后端在 8GB 设备上实测会把模型权重挤进换页区，反而变慢，所以暂时没有打开。后续会针对大内存设备单独做 GPU 路径，并在设置里提供开关。 |
 
 ## 快速开始
 
 ### 直接安装
 
-1. 到 [Releases](https://github.com/Emrys-pp/Mikan-LLM/releases/latest) 下载最新的 `Mikan-v1.0.1.apk` 安装（需要允许安装未知来源应用）。
+1. 到 [Releases](https://github.com/Emrys-pp/Mikan-LLM/releases/latest) 下载最新的 `Mikan-v1.1.0.apk` 安装（需要允许安装未知来源应用）。
 2. 打开应用 → **模型** → 选一个推荐模型点「下载」（3B Q4 约 2GB，多数机型都跑得动）。
 3. 下载完成会自动加载，回到 **对话** 直接聊。
 4. 需要给别的应用调用：**接口** → 启动服务，页面会显示 `http://<内网IP>:8080/v1` 和二维码。
@@ -237,6 +251,12 @@ CMake 里的 `add_subdirectory` 路径不用改；如果上游改了 API，编�
 
 ## 更新记录
 
+### 1.1.0
+
+- 多语言界面：跟随系统 / 简体中文 / 繁體中文（臺灣 · 香港 · 澳門）/ English / 日本語 / Deutsch / Français / Español / Русский，在设置页即可切换。
+- 关于页署名 `by Emrys`。
+- README 提供多语言切换。
+
 ### 1.0.1
 
 修复加载模型闪退。
@@ -268,14 +288,3 @@ CMake 里的 `add_subdirectory` 路径不用改；如果上游改了 API，编�
 ## 协议
 
 MIT，见 [LICENSE](LICENSE)。llama.cpp 亦为 MIT，可自由商用与再分发。
-
----
-
-## English overview
-
-Mikan is an offline LLM app for Android tablets. It bundles llama.cpp as a JNI
-library, runs GGUF models entirely on-device, and can expose them to other apps on
-the LAN through an OpenAI-compatible HTTP API. UI is Jetpack Compose with a
-tablet-first layout (side rail, persistent conversation list on wide screens).
-
-Build with JDK 17 + Android SDK 36 + NDK 27.2. MIT licensed.

@@ -83,6 +83,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.emrys.mikan.R
+import com.emrys.mikan.Str
+import androidx.compose.ui.res.stringResource
 import com.emrys.mikan.data.Conversation
 import kotlin.math.abs
 import kotlin.math.sin
@@ -131,8 +133,8 @@ fun ChatScreen(
                         Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, end = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("对话记录", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        IconAction(R.drawable.ic_close, "关闭") { historyOpen = false }
+                        Text(stringResource(R.string.chat_history), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        IconAction(R.drawable.ic_close, stringResource(R.string.action_close)) { historyOpen = false }
                     }
                     HistoryPane(c, Modifier.fillMaxSize()) { historyOpen = false }
                 }
@@ -174,8 +176,8 @@ private fun ChatHeader(c: AppController, wide: Boolean, onHistory: () -> Unit) {
                 SystemStatsLine()
             }
         }
-        if (!wide) IconAction(R.drawable.ic_history, "历史对话", onClick = onHistory)
-        IconAction(R.drawable.ic_add, "新对话") { c.newConversation() }
+        if (!wide) IconAction(R.drawable.ic_history, stringResource(R.string.chat_history_long), onClick = onHistory)
+        IconAction(R.drawable.ic_add, stringResource(R.string.new_chat)) { c.newConversation() }
     }
 }
 
@@ -203,7 +205,7 @@ private fun MessageList(c: AppController) {
     ) {
         itemsIndexed(c.messages) { index, msg ->
             if (msg.role == "user") {
-                UserBubble(msg.content, msg.files) { c.copy(msg.content, "已复制") }
+                UserBubble(msg.content, msg.files) { c.copy(msg.content, Str.get(R.string.copied)) }
             } else {
                 AssistantMessage(c, msg, index == c.messages.lastIndex)
             }
@@ -265,7 +267,7 @@ private fun AttachChip(name: String, onRemove: (() -> Unit)? = null) {
             ) {
                 Icon(
                     painterResource(R.drawable.ic_close),
-                    contentDescription = "移除",
+                    contentDescription = stringResource(R.string.action_remove),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(11.dp)
                 )
@@ -297,15 +299,15 @@ private fun ThinkCard(msg: ChatMsg) {
                 Spacer(Modifier.width(6.dp))
                 Text(
                     buildString {
-                        append(if (msg.thinking) "深度思考中…" else "已深度思考")
-                        if (!msg.thinking && msg.thinkSeconds > 0) append(" · ${msg.thinkSeconds} 秒")
+                        append(if (msg.thinking) stringResource(R.string.thinking_in_progress) else stringResource(R.string.thinking_done))
+                        if (!msg.thinking && msg.thinkSeconds > 0) append(Str.get(R.string.seconds_suffix, msg.thinkSeconds))
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    if (msg.thinkOpen) "收起" else "展开",
+                    if (msg.thinkOpen) stringResource(R.string.action_collapse) else stringResource(R.string.action_expand),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                 )
@@ -345,8 +347,8 @@ private fun PlanCard(msg: ChatMsg) {
                 Spacer(Modifier.width(6.dp))
                 Text(
                     buildString {
-                        append(msg.planTitle.ifBlank { "任务拆解" })
-                        if (msg.planSeconds > 0) append(" · ${msg.planSeconds} 秒")
+                        append(msg.planTitle.ifBlank { stringResource(R.string.plan_fallback_title) })
+                        if (msg.planSeconds > 0) append(Str.get(R.string.seconds_suffix, msg.planSeconds))
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -354,7 +356,7 @@ private fun PlanCard(msg: ChatMsg) {
                 )
                 if (msg.steps.isNotEmpty()) {
                     Text(
-                        if (msg.planOpen) "收起" else "展开",
+                        if (msg.planOpen) stringResource(R.string.action_collapse) else stringResource(R.string.action_expand),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                     )
@@ -394,7 +396,7 @@ private fun PlanCard(msg: ChatMsg) {
 @Composable
 private fun AssistantMessage(c: AppController, msg: ChatMsg, isLast: Boolean) {
     Column(Modifier.fillMaxWidth()) {
-        val name = msg.modelName.ifBlank { c.activeModelName.ifBlank { "本地模型" } }
+        val name = msg.modelName.ifBlank { c.activeModelName.ifBlank { stringResource(R.string.local_model) } }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 7.dp)) {
             ModelAvatar(name)
             Spacer(Modifier.width(8.dp))
@@ -409,8 +411,8 @@ private fun AssistantMessage(c: AppController, msg: ChatMsg, isLast: Boolean) {
             if (!msg.streaming && msg.avgSpeed > 0f) {
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "平均 ${oneDecimal(msg.avgSpeed)} tok/s" +
-                        if (msg.tokens > 0) " · ${msg.tokens} tok" else "",
+                    Str.get(R.string.avg_speed, oneDecimal(msg.avgSpeed)) +
+                        if (msg.tokens > 0) Str.get(R.string.tokens_so_far, msg.tokens) else "",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
                 )
@@ -419,7 +421,7 @@ private fun AssistantMessage(c: AppController, msg: ChatMsg, isLast: Boolean) {
                 Spacer(Modifier.width(9.dp))
                 if (msg.searching) {
                     Text(
-                        msg.stage.ifBlank { "正在联网搜索…" },
+                        msg.stage.ifBlank { stringResource(R.string.stage_searching) },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -434,7 +436,7 @@ private fun AssistantMessage(c: AppController, msg: ChatMsg, isLast: Boolean) {
 
         if (msg.content.isBlank()) {
             Text(
-                if (msg.streaming) "正在思考…" else "（没有输出）",
+                if (msg.streaming) stringResource(R.string.stage_thinking) else stringResource(R.string.no_output),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -442,7 +444,7 @@ private fun AssistantMessage(c: AppController, msg: ChatMsg, isLast: Boolean) {
             MarkdownText(
                 text = msg.content,
                 modifier = Modifier.fillMaxWidth(),
-                onCopy = { c.copy(it, "代码已复制") }
+                onCopy = { c.copy(it, Str.get(R.string.code_copied)) }
             )
         }
 
@@ -456,27 +458,27 @@ private fun AssistantMessage(c: AppController, msg: ChatMsg, isLast: Boolean) {
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "● 生成中",
+                    stringResource(R.string.generating),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    if (live > 0f) "${oneDecimal(live)} tok/s" else "统计中…",
+                    if (live > 0f) "${oneDecimal(live)} tok/s" else stringResource(R.string.stats_pending),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (msg.tokens > 0) {
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "已 ${msg.tokens} tok",
+                        Str.get(R.string.tokens_so_far, msg.tokens),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
                     )
                 }
                 Spacer(Modifier.weight(1f))
                 Text(
-                    "锁屏",
+                    stringResource(R.string.action_lock),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
@@ -498,7 +500,7 @@ private fun AssistantMessage(c: AppController, msg: ChatMsg, isLast: Boolean) {
                 )
                 Spacer(Modifier.width(5.dp))
                 Text(
-                    "没搜到可用资料 · 以下为模型自身知识",
+                    stringResource(R.string.search_no_result),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                 )
@@ -508,7 +510,7 @@ private fun AssistantMessage(c: AppController, msg: ChatMsg, isLast: Boolean) {
         if (msg.failed) {
             Spacer(Modifier.height(4.dp))
             Text(
-                "生成中断",
+                stringResource(R.string.generation_stopped),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.error
             )
@@ -516,8 +518,8 @@ private fun AssistantMessage(c: AppController, msg: ChatMsg, isLast: Boolean) {
 
         if (!msg.streaming && msg.content.isNotBlank()) {
             Row(Modifier.padding(top = 3.dp)) {
-                TextAction("复制") { c.copy(msg.content, "已复制") }
-                if (isLast) TextAction("重新生成") { c.regenerate() }
+                TextAction(Str.get(R.string.action_copy)) { c.copy(msg.content, Str.get(R.string.copied)) }
+                if (isLast) TextAction(stringResource(R.string.action_regenerate)) { c.regenerate() }
             }
         }
 
@@ -537,7 +539,7 @@ private fun SourceList(hits: List<SearchHit>) {
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         Text(
-            "参考来源 ${hits.size}",
+            stringResource(R.string.sources_count, hits.size),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -654,9 +656,9 @@ private fun TypingDots() {
 @Composable
 private fun ChatEmpty(c: AppController, onOpenModels: () -> Unit) {
     val samples = listOf(
-        "用三句话解释什么是大模型量化",
-        "帮我写一条请假短信，语气正式",
-        "把这句话翻译成英文：今天天气很好"
+        stringResource(R.string.suggest_1),
+        stringResource(R.string.suggest_2),
+        stringResource(R.string.suggest_3)
     )
     Column(
         Modifier.fillMaxSize().padding(horizontal = 28.dp),
@@ -671,11 +673,11 @@ private fun ChatEmpty(c: AppController, onOpenModels: () -> Unit) {
                 .clip(RoundedCornerShape(19.dp))
         )
         Spacer(Modifier.height(16.dp))
-        Text("开始对话", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.chat_start_title), style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(6.dp))
         Text(
-            if (c.modelReady) "全部在设备上离线运行，内容不会上传"
-            else "先到「模型」页下载或导入一个 GGUF 模型",
+            if (c.modelReady) stringResource(R.string.chat_start_ready)
+            else stringResource(R.string.chat_start_no_model),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -725,13 +727,13 @@ private fun ModelBanner(onOpenModels: () -> Unit) {
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                "还没有加载模型，先选择一个",
+                stringResource(R.string.model_sheet_title),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.weight(1f)
             )
             Text(
-                "去选择",
+                stringResource(R.string.action_pick),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 fontWeight = FontWeight.SemiBold
@@ -752,8 +754,8 @@ private fun InputBar(c: AppController) {
     val micPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (!granted) c.toast("没有录音权限，语音用不了")
-        else if (pendingStart) c.toast("权限已给，再按住麦克风说")
+        if (!granted) c.toast(Str.get(R.string.voice_no_permission))
+        else if (pendingStart) c.toast(Str.get(R.string.voice_permission_granted))
         pendingStart = false
     }
 
@@ -776,7 +778,7 @@ private fun InputBar(c: AppController) {
         val body = text.trim()
         if (body.isEmpty() && c.attachments.isEmpty()) return
         if (!c.modelReady) {
-            c.toast("请先在「模型」页加载模型")
+            c.toast(Str.get(R.string.voice_need_model))
             return
         }
         if (c.generating) return
@@ -794,7 +796,7 @@ private fun InputBar(c: AppController) {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(start = 2.dp, bottom = 6.dp)
         ) {
-            ToggleChip(R.drawable.ic_link, "联网", c.webSearch) { c.updateWebSearch(!c.webSearch) }
+            ToggleChip(R.drawable.ic_link, Str.get(R.string.action_web), c.webSearch) { c.updateWebSearch(!c.webSearch) }
             Spacer(Modifier.width(8.dp))
             BigTaskChip(c)
         }
@@ -813,7 +815,7 @@ private fun InputBar(c: AppController) {
                         .padding(horizontal = 10.dp, vertical = 5.dp)
                 ) {
                     Text(
-                        c.voiceHint.ifBlank { "松手结束" },
+                        c.voiceHint.ifBlank { Str.get(R.string.voice_release) },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.error,
                         maxLines = 1
@@ -830,7 +832,7 @@ private fun InputBar(c: AppController) {
                         .padding(horizontal = 10.dp, vertical = 5.dp)
                 ) {
                     Text(
-                        "上滑取消",
+                        Str.get(R.string.voice_cancel_hint),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (c.voiceCancelArmed) MaterialTheme.colorScheme.onError
                         else MaterialTheme.colorScheme.onSurfaceVariant
@@ -848,7 +850,7 @@ private fun InputBar(c: AppController) {
                 c.attachments.forEach { a ->
                     AttachChip(a.name) { c.removeAttachment(a.name) }
                 }
-                if (c.attaching) AttachChip("正在读取…")
+                if (c.attaching) AttachChip(Str.get(R.string.reading_file))
             }
         }
 
@@ -866,7 +868,7 @@ private fun InputBar(c: AppController) {
             ) {
                 Icon(
                     painterResource(R.drawable.ic_tab_docs),
-                    contentDescription = "添加文件",
+                    contentDescription = Str.get(R.string.action_attach),
                     tint = if (c.attachments.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant
                     else MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp)
@@ -918,7 +920,7 @@ private fun InputBar(c: AppController) {
                 ) {
                     Icon(
                         painterResource(R.drawable.ic_mic),
-                        contentDescription = "按住说话",
+                        contentDescription = Str.get(R.string.voice_hold_to_talk),
                         tint = when {
                             c.voiceCancelArmed -> MaterialTheme.colorScheme.onError
                             recording -> MaterialTheme.colorScheme.error
@@ -942,7 +944,7 @@ private fun InputBar(c: AppController) {
                     },
                 placeholder = {
                     Text(
-                        "输入消息…",
+                        Str.get(R.string.hint_input),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -984,7 +986,7 @@ private fun InputBar(c: AppController) {
             ) {
                 Icon(
                     painterResource(if (c.generating) R.drawable.ic_stop else R.drawable.ic_send),
-                    contentDescription = if (c.generating) "停止" else "发送",
+                    contentDescription = if (c.generating) Str.get(R.string.action_stop) else Str.get(R.string.action_send),
                     tint = when {
                         c.generating -> MaterialTheme.colorScheme.onSecondary
                         canSend -> MaterialTheme.colorScheme.onPrimary
@@ -995,7 +997,7 @@ private fun InputBar(c: AppController) {
             }
         }
         Text(
-            if (c.voiceHint.isNotBlank()) c.voiceHint else "内容仅在本地计算",
+            if (c.voiceHint.isNotBlank()) c.voiceHint else Str.get(R.string.local_only_hint),
             style = MaterialTheme.typography.labelMedium,
             color = if (c.voiceHint.isNotBlank()) MaterialTheme.colorScheme.primary
             else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
@@ -1018,15 +1020,15 @@ fun HistoryPane(
             Modifier.fillMaxWidth().padding(start = 6.dp, end = 2.dp, top = 10.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("对话记录", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            IconAction(R.drawable.ic_add, "新建对话") {
+            Text(stringResource(R.string.chat_history), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            IconAction(R.drawable.ic_add, stringResource(R.string.action_new_chat)) {
                 c.newConversation()
                 onPick?.invoke()
             }
         }
         if (c.history.isEmpty()) {
             Text(
-                "还没有历史对话",
+                stringResource(R.string.history_empty),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 6.dp, top = 8.dp)
@@ -1067,22 +1069,22 @@ private fun HistoryRow(c: AppController, conv: Conversation, active: Boolean, on
                 color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
             )
             Text(
-                timeAgo(conv.updatedAt) + " · " + conv.messages.size + " 条",
+                timeAgo(conv.updatedAt) + " · " + conv.messages.size + stringResource(R.string.count_messages_short),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        IconAction(R.drawable.ic_delete, "删除") { c.deleteConversation(conv.id) }
+        IconAction(R.drawable.ic_delete, stringResource(R.string.action_delete)) { c.deleteConversation(conv.id) }
     }
 }
 
 fun timeAgo(ms: Long): String {
     val diff = System.currentTimeMillis() - ms
     return when {
-        diff < 60_000 -> "刚刚"
-        diff < 3_600_000 -> "${diff / 60_000} 分钟前"
-        diff < 86_400_000 -> "${diff / 3_600_000} 小时前"
-        diff < 7 * 86_400_000L -> "${diff / 86_400_000} 天前"
+        diff < 60_000 -> Str.get(R.string.time_now)
+        diff < 3_600_000 -> Str.get(R.string.time_minutes_ago, diff / 60_000)
+        diff < 86_400_000 -> Str.get(R.string.time_hours_ago, diff / 3_600_000)
+        diff < 7 * 86_400_000L -> Str.get(R.string.time_days_ago, diff / 86_400_000)
         else -> {
             val d = java.util.Date(ms)
             val f = java.text.SimpleDateFormat("MM-dd", java.util.Locale.getDefault())
@@ -1117,14 +1119,14 @@ private fun BigTaskChip(c: AppController) {
         ) {
             Icon(
                 painterResource(R.drawable.ic_ai_think),
-                contentDescription = "深度思考",
+                contentDescription = stringResource(R.string.deep_think),
                 tint = if (on) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(13.dp)
             )
             Spacer(Modifier.width(5.dp))
             Text(
-                if (on) "深度思考 · $steps" else "深度思考",
+                if (on) stringResource(R.string.deep_think_steps, steps) else stringResource(R.string.deep_think),
                 style = MaterialTheme.typography.labelMedium,
                 color = if (on) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant
@@ -1148,7 +1150,7 @@ private fun BigTaskChip(c: AppController) {
                     DropdownMenuItem(
                         text = {
                             Text(
-                                "$n 步" + if (n == c.bigTaskSteps) "（默认）" else "",
+                                stringResource(R.string.steps_count, n) + if (n == c.bigTaskSteps) stringResource(R.string.default_marker) else "",
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         },

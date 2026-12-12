@@ -1,11 +1,15 @@
 package com.emrys.mikan.ui
 
+import com.emrys.mikan.R
+import com.emrys.mikan.Str
+
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -67,7 +71,7 @@ private fun readMem(): Pair<Long, Long>? = try {
  */
 @Composable
 fun SystemStatsLine(modifier: Modifier = Modifier) {
-    val text by produceState(initialValue = "内存 --", Unit) {
+    val text by produceState(initialValue = stringResource(R.string.mem_empty), Unit) {
         var prev = withContext(Dispatchers.IO) { readCpuStat() }
         while (true) {
             delay(2000)
@@ -91,7 +95,7 @@ fun SystemStatsLine(modifier: Modifier = Modifier) {
                     val totalGb = mem.second / 1024f / 1024f
                     append("%.1f/%.1fG".format(usedGb, totalGb))
                 } else {
-                    append("内存 --")
+                    append(Str.get(R.string.mem_empty))
                 }
             }
         }

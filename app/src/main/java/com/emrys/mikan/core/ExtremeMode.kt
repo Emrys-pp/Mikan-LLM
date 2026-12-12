@@ -1,5 +1,9 @@
 package com.emrys.mikan.core
 
+import com.emrys.mikan.Str
+
+import com.emrys.mikan.R
+
 import android.app.ActivityManager
 import android.content.Context
 import android.content.pm.ApplicationInfo
@@ -38,9 +42,9 @@ object ExtremeMode {
         if (!com.emrys.mikan.core.adb.AdbShell.connected()) {
             com.emrys.mikan.core.adb.AdbShell.connectAuto(context, 5_000)
         }
-        if (!ready()) return "未连接"
+        if (!ready()) return Str.get(R.string.adb_not_connected)
         val out = ShellBridge.output(context, "echo mikan-ok", waitMs = 6000).trim()
-        return out.ifBlank { "无输出" }
+        return out.ifBlank { Str.get(R.string.shell_no_output) }
     }
 
     /** Packages that are never touched: the app itself, launchers, IMEs, dialer, and system apps. */
@@ -135,21 +139,21 @@ object ExtremeMode {
         val now = System.currentTimeMillis()
         if (!force && memMap.isNotEmpty() && now - memStamp < 20_000) return memMap
         if (!ready()) {
-            memDiag = "无 shell 通道：无线调试未连接"
+            memDiag = Str.get(R.string.shell_diag_no_channel)
             return memMap
         }
         val log = StringBuilder()
         if (com.emrys.mikan.core.adb.AdbShell.connected()) {
-            log.append("adb=已连接 ").append(com.emrys.mikan.core.adb.AdbShell.address())
+            log.append(Str.get(R.string.log_connected)).append(com.emrys.mikan.core.adb.AdbShell.address())
         } else {
-            log.append("未连接 ").append(ShellBridge.lastBindError.ifBlank { "未尝试" })
+            log.append(Str.get(R.string.log_not_connected)).append(ShellBridge.lastBindError.ifBlank { Str.get(R.string.log_not_tried) })
         }
         log.append("; ")
         var out = emptyMap<String, Long>()
         for (cmd in listOf("dumpsys meminfo", "dumpsys meminfo -a", "ps -A -o RSS,NAME")) {
             val raw = ShellBridge.output(context, cmd, waitMs = 12_000)
             val parsed = if (cmd.startsWith("ps")) parsePs(raw) else parseDumpsys(raw)
-            log.append(cmd).append(" -> ").append(raw.length).append("B/").append(parsed.size).append("项; ")
+            log.append(cmd).append(" -> ").append(raw.length).append("B/").append(parsed.size).append(Str.get(R.string.log_items))
             if (parsed.isNotEmpty()) {
                 out = parsed
                 break
