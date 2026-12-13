@@ -66,6 +66,8 @@ export ANDROID_HOME=/path/to/android-sdk
 # 產物：app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
+> **Android Studio 注意。** 用 IDE 開啟時，在 **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK** 選擇 JDK 17（或 21）；不要用 JDK 25。Gradle 8.14.x 最高支援到 JDK 24，選 JDK 25 會報 `Incompatible Gradle JVM version`。
+
 首次編譯會連同 llama.cpp 一起編，4 核機器約 8–12 分鐘；之後 Kotlin 增量編譯約 1–2 分鐘。
 
 ## 維護說明

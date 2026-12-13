@@ -66,6 +66,8 @@ export ANDROID_HOME=/path/to/android-sdk
 # Salida: app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
+> **Nota de Android Studio.** Si abres el proyecto en el IDE, establece **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK** en JDK 17 (o 21); no uses JDK 25. Gradle 8.14.x admite hasta JDK 24; con JDK 25 sale `Incompatible Gradle JVM version`.
+
 La primera compilación también compila llama.cpp, unos 8–12 minutos en una máquina de 4 núcleos; las compilaciones incrementales de Kotlin tardan 1–2 minutos.
 
 ## Nota de mantenimiento

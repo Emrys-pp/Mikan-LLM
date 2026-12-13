@@ -66,6 +66,8 @@ export ANDROID_HOME=/path/to/android-sdk
 # 出力：app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
+> **Android Studio メモ。** IDE で開く場合、**Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK** を JDK 17（または 21）に設定してください。JDK 25 は使わないでください。Gradle 8.14.x は JDK 24 まで対応しており、JDK 25 を選ぶと `Incompatible Gradle JVM version` が出ます。
+
 初回ビルドは llama.cpp も一緒にコンパイルするため、4 コア機で 8–12 分程度。以降の Kotlin インクリメンタルビルドは 1–2 分程度です。
 
 ## メンテナンスについて

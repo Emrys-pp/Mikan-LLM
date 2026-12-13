@@ -66,6 +66,8 @@ export ANDROID_HOME=/path/to/android-sdk
 # Ausgabe: app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
+> **Hinweis zu Android Studio.** Öffnen Sie das Projekt in der IDE, stellen Sie unter **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK** JDK 17 (oder 21) ein; JDK 25 nicht verwenden. Gradle 8.14.x unterstützt maximal JDK 24 — bei JDK 25 erscheint `Incompatible Gradle JVM version`.
+
 Der erste Build kompiliert llama.cpp mit, ca. 8–12 Minuten auf einem 4-Kern-Rechner; spätere inkrementelle Kotlin-Builds dauern 1–2 Minuten.
 
 ## Hinweis zur Wartung

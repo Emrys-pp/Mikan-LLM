@@ -80,6 +80,8 @@ export ANDROID_HOME=/path/to/android-sdk
 # 产物：app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
+> **Android Studio 注意。** 用 IDE 打开时，在 **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK** 选择 JDK 17（或 21）；不要用 JDK 25。Gradle 8.14.x 最高支持到 JDK 24，选 JDK 25 会报 `Incompatible Gradle JVM version`。
+
 首次编译会连同 llama.cpp 一起编译，约 8-12 分钟（4 核机器）；之后的 Kotlin 增量编译约 1-2 分钟。
 
 Windows 上不想装 Git Bash，直接在 PowerShell 里跑这几行效果一样：
