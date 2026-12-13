@@ -198,6 +198,7 @@
     <string name="autoload_off_toast">啓動不再自動加載模型</string>
     <string name="autoload_on_toast">下次啓動會直接加載上次的模型</string>
     <string name="avg_speed">平均 %1$s tok/s</string>
+    <string name="back_exit_prompt">再按一次退出應用</string>
     <string name="battery_page_missing">這台設備沒有可直接打開的電池設置頁</string>
     <string name="battery_prompt_text_1">把本應用的電池策略設成「無限制」，切到別的應用或鎖屏時，</string>
     <string name="battery_prompt_text_2">局域網接口和長回答才不會被系統掐斷。</string>

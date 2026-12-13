@@ -198,6 +198,7 @@
     <string name="autoload_off_toast">Models will no longer load automatically on start</string>
     <string name="autoload_on_toast">The last model will load on the next start</string>
     <string name="avg_speed">Ø %1$s tok/s</string>
+    <string name="back_exit_prompt">Zum Beenden erneut Zurück drücken</string>
     <string name="battery_page_missing">This device has no battery settings page to open directly</string>
     <string name="battery_prompt_text_1">Set this app\'s battery usage to "Unrestricted" so that</string>
     <string name="battery_prompt_text_2">the LAN API and long answers are not cut off when you switch apps or lock the screen.</string>

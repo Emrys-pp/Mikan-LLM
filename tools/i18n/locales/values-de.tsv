@@ -188,3 +188,4 @@ voice_model_ready	%1$s bereit
 voice_offline_models	Offline-Sprachmodelle
 voice_source_system	Systemerkennung %1$.1fs
 voice_too_short	Zu kurz (%1$.1fs)
+back_exit_prompt	Zum Beenden erneut Zurück drücken

@@ -188,3 +188,4 @@ voice_model_ready	%1$s готово
 voice_offline_models	Оффлайн-голосовые модели
 voice_source_system	Системное распознавание %1$.1fs
 voice_too_short	Слишком коротко (%1$.1fs)
+back_exit_prompt	Нажмите ещё раз, чтобы выйти

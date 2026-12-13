@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import com.emrys.mikan.BuildConfig
 import com.emrys.mikan.R
 
@@ -1294,6 +1295,7 @@ private fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit) {
 @Composable
 private fun AboutPage(c: AppController, onBack: () -> Unit) {
     var sub by remember { mutableStateOf(0) }
+    BackHandler { if (sub != 0) sub = 0 else onBack() }
     if (sub != 0) {
         AboutDetail(sub) { sub = 0 }
         return

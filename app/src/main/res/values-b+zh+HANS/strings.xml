@@ -198,6 +198,7 @@
     <string name="autoload_off_toast">启动不再自动加载模型</string>
     <string name="autoload_on_toast">下次启动会直接加载上次的模型</string>
     <string name="avg_speed">平均 %1$s tok/s</string>
+    <string name="back_exit_prompt">再按一次退出应用</string>
     <string name="battery_page_missing">这台设备没有可直接打开的电池设置页</string>
     <string name="battery_prompt_text_1">把本应用的电池策略设成「无限制」，切到别的应用或锁屏时，</string>
     <string name="battery_prompt_text_2">局域网接口和长回答才不会被系统掐断。</string>

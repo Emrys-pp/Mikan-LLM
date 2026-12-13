@@ -188,3 +188,4 @@ voice_model_ready	%1$s prêt
 voice_offline_models	Modèles vocaux hors ligne
 voice_source_system	Reconnaissance système %1$.1fs
 voice_too_short	Trop court (%1$.1fs)
+back_exit_prompt	Appuyez de nouveau pour quitter

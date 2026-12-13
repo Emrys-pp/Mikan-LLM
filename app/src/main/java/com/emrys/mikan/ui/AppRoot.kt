@@ -30,7 +30,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import android.app.Activity
+import android.widget.Toast
 import android.view.WindowManager
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -79,6 +81,17 @@ fun AppRoot(c: AppController) {
             window?.let {
                 if (c.secureScreen) it.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 else it.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            }
+        }
+        val activity = LocalContext.current as? Activity
+        var lastBackAt by remember { mutableStateOf(0L) }
+        BackHandler(enabled = !c.lockScreen && !c.showBatteryPrompt) {
+            val now = System.currentTimeMillis()
+            if (now - lastBackAt < 2000) {
+                activity?.finish()
+            } else {
+                lastBackAt = now
+                Toast.makeText(activity, Str.get(R.string.back_exit_prompt), Toast.LENGTH_SHORT).show()
             }
         }
         Surface(
@@ -267,6 +280,7 @@ private fun BottomBar(c: AppController) {
  */
 @Composable
 private fun LockScreenPage(c: AppController) {
+    BackHandler { c.exitLockScreen() }
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) } }
 

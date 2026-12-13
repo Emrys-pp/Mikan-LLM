@@ -188,3 +188,4 @@ voice_model_ready	%1$s listo
 voice_offline_models	Modelos de voz sin conexión
 voice_source_system	Reconocimiento del sistema %1$.1fs
 voice_too_short	Demasiado corto (%1$.1fs)
+back_exit_prompt	Pulse de nuevo para salir

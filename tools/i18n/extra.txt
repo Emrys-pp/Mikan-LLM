@@ -114,3 +114,4 @@ api_copy_web_done|网页地址已复制|Web address copied
 mem_empty|内存 --|Memory --
 adb_connected_prefix|已连接 |Connected 
 default_system_prompt|你是一个运行在本地设备上的助手。回答要完整、具体：先给结论，再展开必要说明；可以分点时用列表，不要只回一句话。|You are an assistant running locally on this device. Answer fully and concretely: give the conclusion first, then the explanation it needs, and use lists where they help. Never answer with a single sentence.
+back_exit_prompt|再按一次退出应用|Press back again to exit

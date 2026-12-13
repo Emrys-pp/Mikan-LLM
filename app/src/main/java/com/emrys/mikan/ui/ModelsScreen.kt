@@ -1,5 +1,6 @@
 package com.emrys.mikan.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -356,6 +357,7 @@ private fun UrlDialog(c: AppController, onClose: () -> Unit) {
     var name by remember { mutableStateOf("") }
 
     Dialog(onDismissRequest = onClose) {
+        BackHandler(onBack = onClose)
         Surface(
             shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surface,
@@ -440,6 +442,7 @@ private fun HfDialog(c: AppController, onClose: () -> Unit) {
     var query by remember { mutableStateOf("qwen2.5 gguf") }
 
     Dialog(onDismissRequest = onClose) {
+        BackHandler(onBack = onClose)
         Surface(
             shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surface,
@@ -637,6 +640,7 @@ private fun sourceLabel(c: AppController): String = when (c.hfSource) {
 private fun SourceDialog(c: AppController, onClose: () -> Unit) {
     var custom by remember { mutableStateOf(c.hfBase) }
     Dialog(onDismissRequest = onClose) {
+        BackHandler(onBack = onClose)
         Surface(
             shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surface,

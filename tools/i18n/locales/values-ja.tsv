@@ -188,3 +188,4 @@ voice_model_ready	%1$s 準備完了
 voice_offline_models	オフライン音声モデル
 voice_source_system	システム認識 %1$.1fs
 voice_too_short	短すぎます（%1$.1fs）
+back_exit_prompt	もう一度戻るキーを押すと終了します

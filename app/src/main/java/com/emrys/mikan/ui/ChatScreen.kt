@@ -2,6 +2,7 @@ package com.emrys.mikan.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.LinearEasing
@@ -123,6 +124,7 @@ fun ChatScreen(
 
     if (historyOpen) {
         Dialog(onDismissRequest = { historyOpen = false }) {
+            BackHandler { historyOpen = false }
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surface,

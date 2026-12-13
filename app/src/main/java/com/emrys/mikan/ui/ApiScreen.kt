@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -328,6 +329,7 @@ fun ApiScreen(c: AppController) {
     if (showPort) {
         var text by remember { mutableStateOf(c.port.toString()) }
         Dialog(onDismissRequest = { showPort = false }) {
+            BackHandler { showPort = false }
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surface,
@@ -358,6 +360,7 @@ fun ApiScreen(c: AppController) {
     if (showToken) {
         var text by remember { mutableStateOf(c.apiToken) }
         Dialog(onDismissRequest = { showToken = false }) {
+            BackHandler { showToken = false }
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surface,
