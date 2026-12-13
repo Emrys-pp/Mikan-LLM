@@ -51,6 +51,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -1404,6 +1406,53 @@ private fun AboutRow(
 }
 
 private const val GITHUB_URL = "https://github.com/Emrys-pp/Mikan-LLM"
+private const val README_URL = "https://raw.githubusercontent.com/Emrys-pp/Mikan-LLM/main/README.md"
+
+/** 清洗在线/本地 README：去掉开头 HTML 徽标与语言切换头、截图章节，Markdown 表格转为项目符号列表。 */
+private fun normalizeReadme(raw: String): String {
+    val lines = raw.replace("\r\n", "\n").split("\n")
+    val out = mutableListOf<String>()
+    var i = 0
+    fun cells(row: String) = row.trim().trim('|').split("|").map { it.trim() }
+    while (i < lines.size) {
+        val t = lines[i].trim()
+        if (out.isEmpty() && (t.startsWith("<") || t.isBlank())) { i++; continue }
+        if (t == "## 截图") {
+            i++
+            while (i < lines.size && !lines[i].startsWith("## ")) i++
+            continue
+        }
+        if (t.startsWith("|")) {
+            val block = mutableListOf<String>()
+            while (i < lines.size && lines[i].trim().startsWith("|")) { block.add(lines[i]); i++ }
+            if (block.size >= 2) {
+                block.drop(2).forEach { row ->
+                    val r = cells(row)
+                    if (r.isEmpty() || r.all { it.isEmpty() }) return@forEach
+                    val rest = r.drop(1).filter { it.isNotEmpty() }.joinToString(" · ")
+                    out += if (rest.isNotEmpty()) "- **${r[0]}**：$rest" else "- **${r[0]}**"
+                }
+            }
+            continue
+        }
+        out.add(lines[i]); i++
+    }
+    return out.joinToString("\n").trim()
+}
+
+/** 拉取 GitHub raw 上的最新 README；网络失败或超时返回 null，由调用方回退本地副本。 */
+private fun fetchOnlineReadme(): String? {
+    var conn: HttpURLConnection? = null
+    return runCatching {
+        conn = (URL(README_URL).openConnection() as HttpURLConnection)
+        conn.connectTimeout = 5000
+        conn.readTimeout = 5000
+        conn.setRequestProperty("User-Agent", "Mikan/1.1.0")
+        conn.setRequestProperty("Accept", "text/plain")
+        if (conn.responseCode != HttpURLConnection.HTTP_OK) return null
+        conn.inputStream.bufferedReader(Charsets.UTF_8).readText()
+    }.getOrNull().also { conn?.disconnect() }
+}
 
 private fun aboutTitles(): Map<Int, String> = mapOf(
     1 to Str.get(R.string.about_features),
@@ -1428,11 +1477,18 @@ private fun AboutDetail(sub: Int, onBack: () -> Unit) {
         }
         Spacer(Modifier.height(16.dp))
         val ctx = LocalContext.current
-        val readme = remember(ctx) {
+        val localReadme = remember(ctx) {
             runCatching {
-                ctx.assets.open("README.md").bufferedReader(Charsets.UTF_8).readText()
+                normalizeReadme(ctx.assets.open("README.md").bufferedReader(Charsets.UTF_8).readText())
             }.getOrDefault("")
         }
+        var onlineReadme by remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(Unit) {
+            onlineReadme = withContext(Dispatchers.IO) {
+                fetchOnlineReadme()?.let { normalizeReadme(it) }
+            }
+        }
+        val readme = onlineReadme ?: localReadme
         CardBox {
             when (sub) {
                 1 -> MarkdownText(readme)
