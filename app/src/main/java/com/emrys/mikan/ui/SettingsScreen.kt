@@ -1357,6 +1357,14 @@ private fun AboutPage(c: AppController, onBack: () -> Unit) {
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            stringResource(R.string.by_emrys),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
         Spacer(Modifier.height(28.dp))
     }
 }
@@ -1419,16 +1427,15 @@ private fun AboutDetail(sub: Int, onBack: () -> Unit) {
             Text(aboutTitles()[sub] ?: "", style = MaterialTheme.typography.headlineSmall)
         }
         Spacer(Modifier.height(16.dp))
+        val ctx = LocalContext.current
+        val readme = remember(ctx) {
+            runCatching {
+                ctx.assets.open("README.md").bufferedReader(Charsets.UTF_8).readText()
+            }.getOrDefault("")
+        }
         CardBox {
             when (sub) {
-                1 -> AboutText(
-                    Str.get(R.string.about_feature_intro) +
-                        Str.get(R.string.about_feature_chat) +
-                        Str.get(R.string.about_feature_models) +
-                        Str.get(R.string.about_feature_api) +
-                        Str.get(R.string.about_feature_web) +
-                        stringResource(R.string.about_feature_extreme)
-                )
+                1 -> MarkdownText(readme)
                 2 -> AboutText(
                     Str.get(R.string.about_privacy_intro) +
                         Str.get(R.string.about_privacy_local) +
@@ -1445,7 +1452,6 @@ private fun AboutDetail(sub: Int, onBack: () -> Unit) {
                         stringResource(R.string.about_license_mit)
                 )
                 else -> {
-                    val ctx = LocalContext.current
                     Column {
                         AboutText(
                             "github.com/Emrys-pp/Mikan-LLM\n\n" +
@@ -1480,14 +1486,6 @@ private fun AboutDetail(sub: Int, onBack: () -> Unit) {
                 }
             }
         }
-        Spacer(Modifier.height(16.dp))
-        Text(
-            stringResource(R.string.by_emrys),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
         Spacer(Modifier.height(28.dp))
     }
 }
